@@ -275,6 +275,7 @@
                                 <th>Post</th>
                                 <th>Komentar</th>
                                 <th>Positif</th>
+                                <th>Netral</th>
                                 <th>Negatif</th>
                                 <th>Waktu</th>
                                 <th style="text-align:right;">Aksi</th>
@@ -282,17 +283,24 @@
                         </thead>
                         <tbody>
                             @foreach($analyses as $a)
-                                @php $res = $a->result ?? []; $sent = $res['sentiment'] ?? []; @endphp
+                                @php
+                                    $res = $a->result ?? [];
+                                    $sent = $res['sentiment'] ?? [];
+                                    $pos = $sent['positive'] ?? 0;
+                                    $neu = $sent['neutral'] ?? 0;
+                                    $neg = $sent['negative'] ?? 0;
+                                @endphp
                                 <tr>
                                     <td>
                                         <div class="file-name">{{ $a->dataset_name }}</div>
                                         <div class="file-meta">{{ $a->created_at->format('d M Y, H:i') }}</div>
                                     </td>
-                                    <td class="mono">{{ number_format($a->total_posts) }}</td>
-                                    <td class="mono">{{ number_format($a->total_comments) }}</td>
-                                    <td><span class="pill" style="color:#6EE7B7; border-color: rgba(16,185,129,0.25); background: rgba(16,185,129,0.08);">{{ number_format($sent['positive'] ?? 0) }}</span></td>
-                                    <td><span class="pill" style="color:#FDA4AF; border-color: rgba(244,63,94,0.25); background: rgba(244,63,94,0.08);">{{ number_format($sent['negative'] ?? 0) }}</span></td>
-                                    <td class="muted">{{ $a->created_at->diffForHumans() }}</td>
+                                    <td class="mono" style="color:#D4D4D8;">{{ number_format($a->total_posts) }}</td>
+                                    <td class="mono" style="color:#D4D4D8;">{{ number_format($a->total_comments) }}</td>
+                                    <td class="mono" style="color:#34D399;">{{ number_format($pos) }}</td>
+                                    <td class="mono" style="color:#A1A1AA;">{{ number_format($neu) }}</td>
+                                    <td class="mono" style="color:#FB7185;">{{ number_format($neg) }}</td>
+                                    <td class="muted" style="white-space:nowrap;">{{ $a->created_at->diffForHumans() }}</td>
                                     <td>
                                         <div class="actions">
                                             <a href="{{ route('dashboard.show', $a) }}" class="btn btn-sm">Lihat Detail</a>
