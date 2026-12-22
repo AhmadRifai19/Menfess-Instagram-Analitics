@@ -94,6 +94,24 @@ class DashboardController extends Controller
     {
         $result = $analysis->result ?? [];
         $summary = $result['summary'] ?? [];
+        $sentiment = $result['sentiment'] ?? ['positive' => 0, 'neutral' => 0, 'negative' => 0];
+
+        $pos = $sentiment['positive'] ?? 0;
+        $neu = $sentiment['neutral'] ?? 0;
+        $neg = $sentiment['negative'] ?? 0;
+
+        $dominantSentiment = 'neutral';
+        $dominantSentimentClass = 'sentiment-neu';
+        $dominantSentimentColor = '#94A3B8';
+        if ($pos >= $neu && $pos >= $neg && $pos > 0) {
+            $dominantSentiment = 'positive';
+            $dominantSentimentClass = 'sentiment-pos';
+            $dominantSentimentColor = '#10B981';
+        } elseif ($neg >= $neu && $neg >= $pos && $neg > 0) {
+            $dominantSentiment = 'negative';
+            $dominantSentimentClass = 'sentiment-neg';
+            $dominantSentimentColor = '#F43F5E';
+        }
 
         return view('dashboard.show', [
             'analysis' => $analysis,
@@ -101,18 +119,21 @@ class DashboardController extends Controller
             'topKeywords' => collect($result['top_keywords'] ?? [])
                 ->map(fn ($k) => ['word' => $k['word'], 'count' => $k['count']])
                 ->values(),
-            'sentiment' => $result['sentiment'] ?? ['positive' => 0, 'neutral' => 0, 'negative' => 0],
+            'sentiment' => $sentiment,
             'sentimentTrend' => collect($result['sentiment_trend'] ?? [])
                 ->map(fn ($t) => [
-                    'date' => $t['date'],
-                    'positive' => $t['positive'],
-                    'neutral' => $t['neutral'],
-                    'negative' => $t['negative'],
+                    'date' => $t['date'] ?? 'N/A',
+                    'positive' => $t['positive'] ?? 0,
+                    'neutral' => $t['neutral'] ?? 0,
+                    'negative' => $t['negative'] ?? 0,
                 ])
                 ->values(),
             'topPositiveTexts' => collect($result['top_positive_texts'] ?? [])->values(),
             'topNegativeTexts' => collect($result['top_negative_texts'] ?? [])->values(),
             'executionTimeMs' => $result['execution_time_ms'] ?? 0,
+            'dominantSentiment' => $dominantSentiment,
+            'dominantSentimentClass' => $dominantSentimentClass,
+            'dominantSentimentColor' => $dominantSentimentColor,
         ]);
     }
 

@@ -373,20 +373,4 @@
 </script>
 @endpush
 
-<?php
-$sentimentData = $sentiment ?? ['positive' => 0, 'neutral' => 0, 'negative' => 0];
-$total = ($sentimentData['positive'] ?? 0) + ($sentimentData['neutral'] ?? 0) + ($sentimentData['negative'] ?? 0);
-$dominantSentiment = 'neutral';
-$dominantSentimentClass = 'sentiment-neu';
-$dominantSentimentColor = '#94A3B8';
-if (($sentimentData['positive'] ?? 0) > ($sentimentData['negative'] ?? 0) && ($sentimentData['positive'] ?? 0) >= ($sentimentData['neutral'] ?? 0)) {
-    $dominantSentiment = 'positive';
-    $dominantSentimentClass = 'sentiment-pos';
-    $dominantSentimentColor = '#10B981';
-} elseif (($sentimentData['negative'] ?? 0) > ($sentimentData['positive'] ?? 0) && ($sentimentData['negative'] ?? 0) >= ($sentimentData['neutral'] ?? 0)) {
-    $dominantSentiment = 'negative';
-    $dominantSentimentClass = 'sentiment-neg';
-    $dominantSentimentColor = '#F43F5E';
-}
-?>
 @endsection
