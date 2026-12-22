@@ -42,26 +42,62 @@ fn is_spam(text: &str) -> bool {
     re.is_match(text)
 }
 
+/// Slang normalisasi & penanganan negasi lexicon-based
 fn classify_sentiment(text: &str) -> &'static str {
     let lower = text.to_lowercase();
-    let pos = [
-        "senang", "bahagia", "asik", "seru", "nice", "love", "mantap", "keren",
-        "suka", "hehe", "haha", "good", "love", "great", "wow",
-    ]
-    .iter()
-    .filter(|w| lower.contains(*w))
-    .count();
-    let neg = [
-        "benci", "buruk", "jelek", "marah", "kesal", "garing", "ngak", "gk", "ga",
-        "sad", "suka", "terlalu", "berisik", "berisik",
-    ]
-    .iter()
-    .filter(|w| lower.contains(*w))
-    .count();
+    
+    // Normalisasi slang sederhana
+    let normalized = lower
+        .replace("gk", "tidak")
+        .replace("ga", "tidak")
+        .replace("nggak", "tidak")
+        .replace("bgt", "banget")
+        .replace("bgs", "bagus");
 
-    if pos > neg {
+    let words: Vec<&str> = normalized.split_whitespace().collect();
+    let mut score = 0i32;
+
+    let pos_words = [
+        "senang", "bahagia", "asik", "seru", "nice", "love", "mantap", "keren",
+        "suka", "hehe", "haha", "good", "great", "wow", "bagus", "banget",
+    ];
+    let neg_words = [
+        "benci", "buruk", "jelek", "marah", "kesal", "garing", "sad",
+        "terlalu", "berisik", "kecewa", "parah", "anjir", "anjing",
+    ];
+
+    let mut i = 0;
+    while i < words.len() {
+        let w = words[i];
+        let mut multiplier = 1i32;
+
+        // Cek penanganan negasi (misal: "tidak bagus")
+        if w == "tidak" || w == "jangan" || w == "kurang" {
+            multiplier = -1;
+            if i + 1 < words.len() {
+                i += 1;
+                let next_w = words[i];
+                if pos_words.contains(&next_w) {
+                    score += -1 * multiplier;
+                } else if neg_words.contains(&next_w) {
+                    score += 1 * multiplier;
+                }
+            }
+            i += 1;
+            continue;
+        }
+
+        if pos_words.contains(&w) {
+            score += 1;
+        } else if neg_words.contains(&w) {
+            score -= 1;
+        }
+        i += 1;
+    }
+
+    if score > 0 {
         "positive"
-    } else if neg > pos {
+    } else if score < 0 {
         "negative"
     } else {
         "neutral"
