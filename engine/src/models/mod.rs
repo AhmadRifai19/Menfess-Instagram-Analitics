@@ -19,10 +19,17 @@ pub struct AnalyzeResponse {
     pub top_keywords: Vec<KeywordCount>,
     pub peak_hours: Vec<PeakHour>,
     pub sentiment: Sentiment,
+    /// Per-text sentiment trend for line/area chart (daily buckets)
+    pub sentiment_trend: Vec<SentimentTrend>,
+    /// Top 5 most positive texts with scores
+    pub top_positive_texts: Vec<TextSentiment>,
+    /// Top 5 most negative texts with scores
+    pub top_negative_texts: Vec<TextSentiment>,
 }
 
 #[derive(Debug, Serialize)]
 pub struct Summary {
+    pub total_texts_analyzed: u64,
     pub total_posts: u64,
     pub total_comments: u64,
     pub total_likes: u64,
@@ -48,4 +55,18 @@ pub struct Sentiment {
     pub positive: u64,
     pub neutral: u64,
     pub negative: u64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct SentimentTrend {
+    pub date: String,
+    pub positive: u64,
+    pub neutral: u64,
+    pub negative: u64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct TextSentiment {
+    pub text: String,
+    pub score: i32,
 }

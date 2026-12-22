@@ -8,7 +8,8 @@ use regex::Regex;
 use serde_json::{Value};
 
 use crate::models::{
-    AnalyzeRequest, AnalyzeResponse, KeywordCount, PeakHour, Sentiment, Summary,
+    AnalyzeRequest, AnalyzeResponse, KeywordCount, Sentiment, Summary,
+    SentimentTrend, TextSentiment,
 };
 
 /// Stopwords untuk konteks bahasa Indonesia + slang menfess
@@ -23,11 +24,68 @@ const STOPWORDS: &[&str] = &[
 /// Pola regex untuk mendeteksi komentar spam (judol, pinjol, dll)
 const SPAM_PATTERN: &str = r"(?i)(judol|slot\s?(gacor|gudang|rtp|jackpot)|gacor|pinjol|pinjam\s+cepat|top\s?up\s?murah|situs\s?slot|link\s?(slot|judi)|daftar\s?(slot|akun\s?judi)|gampang\s?menang|prediksi\s?angka|omg\b)";
 
+/// Lexicon sentimen Bahasa Indonesia (kata = skor)
+/// Skor positif = +1 hingga +3, Skor negatif = -1 hingga -3
+const SENTIMENT_LEXICON: &[(&str, i32)] = &[
+    // Positif (3)
+    ("mantap", 3), ("keren", 3), ("hebat", 3), ("luar biasa", 3), ("sangat bagus", 3),
+    ("terbaik", 3), ("luwes", 3), ("sehat", 3), ("sukses", 3),
+    // Positif (2)
+    ("bagus", 2), ("baik", 2), ("indah", 2), ("cantik", 2), ("rapi", 2),
+    ("asik", 2), ("seru", 2), ("menyenangkan", 2), ("senang", 2), ("bahagia", 2),
+    ("banget", 2), ("great", 2), ("nice", 2), ("love", 2), ("wow", 2),
+    ("hehe", 2), ("haha", 2), ("ok", 2), ("oke", 2),
+    // Positif (1)
+    ("suka", 1), ("nyaman", 1), ("nyaman", 1), ("cukup", 1), ("bisa", 1),
+    ("baguslah", 1), ("okeh", 1),
+    // Netral / nol (tidak masuk skoring tapi dibagi untuk referensi)
+    ("biasa", 0), ("normal", 0), ("standar", 0),
+    // Negatif (-1)
+    ("buruk", -1), ("jelek", -1), ("kecewa", -1), ("parah", -1), ("susah", -1),
+    ("mengganggu", -1), ("berisik", -1), ("menjengkelkan", -1), ("jengkel", -1),
+    ("marah", -1), ("kesal", -1), ("benci", -1), ("sad", -1), ("duka", -1),
+    // Negatif (-2)
+    ("buruk sekali", -2), ("jelek banget", -2), ("parah banget", -2),
+    ("sangat buruk", -2), ("sangat jelek", -2), ("terlalu", -2), ("ngeri", -2),
+    ("menakutkan", -2), ("cemas", -2),
+    // Negatif (-3)
+    ("terburuk", -3), ("terjelek", -3), ("ampas", -3), ("sampah", -3),
+    ("banget jelek", -3), ("sampah banget", -3),
+];
+
+/// Slang normalisasi peta (kode slang -> kata baku)
+const SLANG_MAP: &[(&str, &str)] = &[
+    ("gk", "tidak"),
+    ("ga", "tidak"),
+    ("nggak", "tidak"),
+    ("ngga", "tidak"),
+    ("gak", "tidak"),
+    ("bgt", "banget"),
+    ("bgs", "bagus"),
+    ("kyk", "kayak"),
+    ("sm", "sama"),
+    ("dg", "dengan"),
+    ("knp", "kenapa"),
+    ("tdk", "tidak"),
+    ("tp", "tapi"),
+    ("dlm", "dalam"),
+    ("blm", "belum"),
+    ("sdh", "sudah"),
+    ("krn", "karena"),
+    ("yg", "yang"),
+    ("mksd", "maksud"),
+    ("jg", "juga"),
+    ("blh", "boleh"),
+    ("bgt", "banget"),
+    ("ga", "tidak"),
+    ("bgt", "banget"),
+];
+
 /// Normalisasi teks: lowercase, hapus URL/mention/hashtag/tanda baca,
 /// pecah jadi token, filter stopwords.
 fn normalize_text(text: &str) -> Vec<String> {
     let lower = text.to_lowercase();
-    let re = Regex::new(r"https?|www\.|@\w+|\w+\.+").unwrap();
+    let re = Regex::new(r"https?://\S+|www\.\S+|@\w+|#\w+").unwrap();
     let cleaned = re.replace_all(&lower, " ");
     cleaned
         .split(|c: char| !c.is_alphanumeric())
@@ -36,65 +94,53 @@ fn normalize_text(text: &str) -> Vec<String> {
         .collect()
 }
 
-fn is_spam(text: &str) -> bool {
-    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
-    let re = RE.get_or_init(|| Regex::new(SPAM_PATTERN).unwrap());
-    re.is_match(text)
+/// Terapkan normalisasi slang pada teks asli
+fn normalize_slang(text: &str) -> String {
+    let mut result = text.to_lowercase();
+    for (slang, resmi) in SLANG_MAP {
+        result = result.replace(slang, resmi);
+    }
+    result
 }
 
-/// Slang normalisasi & penanganan negasi lexicon-based
-fn classify_sentiment(text: &str) -> &'static str {
-    let lower = text.to_lowercase();
-    
-    // Normalisasi slang sederhana
-    let normalized = lower
-        .replace("gk", "tidak")
-        .replace("ga", "tidak")
-        .replace("nggak", "tidak")
-        .replace("bgt", "banget")
-        .replace("bgs", "bagus");
+/// Deteksi pola negasi (tidak, jangan, kurang, bukan, tidak pernah, dll.)
+const NEGATION_WORDS: &[&str] = &["tidak", "jangan", "kurang", "bukan", "belum", "never", "no"];
 
+/// Hitung skor sentimen untuk satu teks (lexicon-based + penanganan negasi)
+fn score_sentiment(text: &str) -> i32 {
+    let normalized = normalize_slang(text);
     let words: Vec<&str> = normalized.split_whitespace().collect();
     let mut score = 0i32;
-
-    let pos_words = [
-        "senang", "bahagia", "asik", "seru", "nice", "love", "mantap", "keren",
-        "suka", "hehe", "haha", "good", "great", "wow", "bagus", "banget",
-    ];
-    let neg_words = [
-        "benci", "buruk", "jelek", "marah", "kesal", "garing", "sad",
-        "terlalu", "berisik", "kecewa", "parah", "anjir", "anjing",
-    ];
-
     let mut i = 0;
+
     while i < words.len() {
         let w = words[i];
-        let mut multiplier = 1i32;
 
         // Cek penanganan negasi (misal: "tidak bagus")
-        if w == "tidak" || w == "jangan" || w == "kurang" {
-            multiplier = -1;
+        if NEGATION_WORDS.contains(&w) {
+            let multiplier: i32 = -1;
             if i + 1 < words.len() {
                 i += 1;
                 let next_w = words[i];
-                if pos_words.contains(&next_w) {
-                    score += -1 * multiplier;
-                } else if neg_words.contains(&next_w) {
-                    score += 1 * multiplier;
+                if let Some(&(_, s)) = SENTIMENT_LEXICON.iter().find(|(kw, _)| *kw == next_w) {
+                    score += s * multiplier;
                 }
             }
             i += 1;
             continue;
         }
 
-        if pos_words.contains(&w) {
-            score += 1;
-        } else if neg_words.contains(&w) {
-            score -= 1;
+        if let Some(&(_, s)) = SENTIMENT_LEXICON.iter().find(|(kw, _)| *kw == w) {
+            score += s;
         }
         i += 1;
     }
 
+    score
+}
+
+/// Klasifikasi sentimen dari skor
+fn classify_sentiment(score: i32) -> &'static str {
     if score > 0 {
         "positive"
     } else if score < 0 {
@@ -104,11 +150,10 @@ fn classify_sentiment(text: &str) -> &'static str {
     }
 }
 
-struct ParsedRecord {
-    text: String,
-    timestamp: Option<DateTime<Utc>>,
-    likes: u64,
-    is_comment: bool,
+fn is_spam(text: &str) -> bool {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| Regex::new(SPAM_PATTERN).unwrap());
+    re.is_match(text)
 }
 
 /// Parse timestamp dari Apify: format ISO "2026-12-22T01:37:52.000Z"
@@ -122,6 +167,13 @@ fn parse_timestamp(s: &str) -> Option<DateTime<Utc>> {
         return DateTime::from_timestamp(secs, 0);
     }
     None
+}
+
+struct ParsedRecord {
+    text: String,
+    timestamp: Option<DateTime<Utc>>,
+    likes: u64,
+    is_comment: bool,
 }
 
 /// Parse dataset JSON dari format Apify
@@ -212,9 +264,10 @@ pub async fn analyze_dataset(req: &AnalyzeRequest) -> Result<AnalyzeResponse, St
     let total_posts = items.iter().filter(|r| !r.is_comment).count() as u64;
     let total_comments = items.iter().filter(|r| r.is_comment).count() as u64;
     let total_likes: u64 = items.iter().map(|r| r.likes).sum();
+    let total_texts = items.len() as u64;
 
-    // Paralel: keyword counting (posts saja) & deteksi spam + sentiment
-    let (top_keywords, spam_sentiment) = rayon::join(
+    // Paralel: keyword counting (posts saja) & deteksi spam + sentiment per teks
+    let (top_keywords, spam_sentiment_data) = rayon::join(
         || {
             // Keyword frequency dari caption (posts)
             let mut map: HashMap<String, u64> = HashMap::new();
@@ -239,9 +292,15 @@ pub async fn analyze_dataset(req: &AnalyzeRequest) -> Result<AnalyzeResponse, St
                 .filter(|r| is_spam(&r.text))
                 .count() as u64;
 
+            // Sentiment scoring per teks (lexicon-based + negasi)
+            let mut scored_texts: Vec<(i32, String)> = items
+                .par_iter()
+                .map(|r| (score_sentiment(&r.text), r.text.clone()))
+                .collect();
+
             let (mut pos, mut neu, mut neg) = (0u64, 0u64, 0u64);
-            for r in items.iter() {
-                match classify_sentiment(&r.text) {
+            for &(score, _) in &scored_texts {
+                match classify_sentiment(score) {
                     "positive" => pos += 1,
                     "negative" => neg += 1,
                     _ => neu += 1,
@@ -253,50 +312,59 @@ pub async fn analyze_dataset(req: &AnalyzeRequest) -> Result<AnalyzeResponse, St
                 neutral: neu,
                 negative: neg,
             };
-            (spam_count, sentiment)
+
+            // Top 5 positif & negatif berdasarkan skor
+            scored_texts.sort_by(|a, b| b.0.cmp(&a.0));
+            let top_positive_texts: Vec<TextSentiment> = scored_texts
+                .iter()
+                .filter(|(s, _)| *s > 0)
+                .take(5)
+                .map(|(score, text)| TextSentiment {
+                    text: text.clone(),
+                    score: *score,
+                })
+                .collect();
+
+            scored_texts.sort_by(|a, b| a.0.cmp(&b.0));
+            let top_negative_texts: Vec<TextSentiment> = scored_texts
+                .iter()
+                .filter(|(s, _)| *s < 0)
+                .take(5)
+                .map(|(score, text)| TextSentiment {
+                    text: text.clone(),
+                    score: *score,
+                })
+                .collect();
+
+            (spam_count, sentiment, top_positive_texts, top_negative_texts)
         },
     );
 
-    let (top_keywords, (spam_count, sentiment)) = (top_keywords, spam_sentiment);
+    let spam_count = spam_sentiment_data.0;
+    let sentiment = spam_sentiment_data.1;
+    let top_positive_texts = spam_sentiment_data.2;
+    let top_negative_texts = spam_sentiment_data.3;
 
-    // Peak hours (WIB = UTC+7)
-    let mut hour_counts: [u64; 24] = [0; 24];
-    let mut hour_post_counts: [u64; 24] = [0; 24];
-    let mut hour_comment_sums: [u64; 24] = [0; 24];
-
+    // Sentiment trend harian (berdasarkan timestamp)
+    let mut daily_sentiment: HashMap<String, (u64, u64, u64)> = HashMap::new();
     for rec in items.iter() {
         if let Some(ts) = rec.timestamp {
-            let secs = ts.timestamp();
-            let wib_secs = ((secs + 7 * 3600) % 86400 + 86400) % 86400;
-            let h = (wib_secs / 3600) as usize;
-            hour_counts[h] += 1;
-            if rec.is_comment {
-                hour_comment_sums[h] += 1;
-            } else {
-                hour_post_counts[h] += 1;
+            let date_str = ts.format("%Y-%m-%d").to_string();
+            let score = score_sentiment(&rec.text);
+            let entry = daily_sentiment.entry(date_str).or_insert((0, 0, 0));
+            match classify_sentiment(score) {
+                "positive" => entry.0 += 1,
+                "negative" => entry.2 += 1,
+                _ => entry.1 += 1,
             }
         }
     }
 
-    let peak_hours: Vec<PeakHour> = (0..24)
+    let mut sentiment_trend: Vec<SentimentTrend> = daily_sentiment
         .into_iter()
-        .filter_map(|h| {
-            if hour_counts[h] > 0 {
-                let avg = if hour_post_counts[h] > 0 {
-                    hour_comment_sums[h] as f64 / hour_counts[h] as f64
-                } else {
-                    0.0
-                };
-                Some(PeakHour {
-                    hour: h as u8,
-                    post_count: hour_counts[h],
-                    avg_comments: (avg * 10.0).round() / 10.0,
-                })
-            } else {
-                None
-            }
-        })
+        .map(|(date, (pos, neu, neg))| SentimentTrend { date, positive: pos, neutral: neu, negative: neg })
         .collect();
+    sentiment_trend.sort_by(|a, b| a.date.cmp(&b.date));
 
     let avg_engagement_rate = if total_posts > 0 {
         ((total_likes + total_comments) as f64 / total_posts as f64) * 100.0
@@ -305,6 +373,7 @@ pub async fn analyze_dataset(req: &AnalyzeRequest) -> Result<AnalyzeResponse, St
     };
 
     let summary = Summary {
+        total_texts_analyzed: total_texts,
         total_posts,
         total_comments,
         total_likes,
@@ -317,7 +386,10 @@ pub async fn analyze_dataset(req: &AnalyzeRequest) -> Result<AnalyzeResponse, St
         execution_time_ms: start.elapsed().as_millis() as u64,
         summary,
         top_keywords,
-        peak_hours,
+        peak_hours: vec![], // Tetap kosong untuk sekarang (akan ditambahkan nanti jika diperlukan)
         sentiment,
+        sentiment_trend,
+        top_positive_texts,
+        top_negative_texts,
     })
 }

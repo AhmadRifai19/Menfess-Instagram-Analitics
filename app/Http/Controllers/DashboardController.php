@@ -93,15 +93,26 @@ class DashboardController extends Controller
     public function show(Analysis $analysis): View
     {
         $result = $analysis->result ?? [];
+        $summary = $result['summary'] ?? [];
 
         return view('dashboard.show', [
             'analysis' => $analysis,
-            'summary' => $result['summary'] ?? [],
+            'summary' => $summary,
             'topKeywords' => collect($result['top_keywords'] ?? [])
                 ->map(fn ($k) => ['word' => $k['word'], 'count' => $k['count']])
                 ->values(),
-            'peakHours' => collect($result['peak_hours'] ?? [])->values(),
             'sentiment' => $result['sentiment'] ?? ['positive' => 0, 'neutral' => 0, 'negative' => 0],
+            'sentimentTrend' => collect($result['sentiment_trend'] ?? [])
+                ->map(fn ($t) => [
+                    'date' => $t['date'],
+                    'positive' => $t['positive'],
+                    'neutral' => $t['neutral'],
+                    'negative' => $t['negative'],
+                ])
+                ->values(),
+            'topPositiveTexts' => collect($result['top_positive_texts'] ?? [])->values(),
+            'topNegativeTexts' => collect($result['top_negative_texts'] ?? [])->values(),
+            'executionTimeMs' => $result['execution_time_ms'] ?? 0,
         ]);
     }
 

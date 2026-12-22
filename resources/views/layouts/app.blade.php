@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? 'Data Processor' }} | Data Processor</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         * { box-sizing: border-box; }
         body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; background: #f8fafc; color: #1e293b; line-height: 1.5; }
@@ -66,6 +67,7 @@
         .table-container { overflow-x: auto; }
         .form-actions { margin-top: 1.5rem; display: flex; gap: 0.75rem; }
     </style>
+    @stack('styles')
 </head>
 <body>
     <header>
@@ -78,5 +80,6 @@
     <div class="container">
         @yield('content')
     </div>
+    @stack('scripts')
 </body>
 </html>
