@@ -1,0 +1,51 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Deserialize, Default)]
+pub struct AnalyzeRequest {
+    pub file_path: String,
+    #[serde(default = "default_top_keywords_limit")]
+    pub top_keywords_limit: usize,
+}
+
+fn default_top_keywords_limit() -> usize {
+    20
+}
+
+#[derive(Debug, Serialize)]
+pub struct AnalyzeResponse {
+    pub status: String,
+    pub execution_time_ms: u64,
+    pub summary: Summary,
+    pub top_keywords: Vec<KeywordCount>,
+    pub peak_hours: Vec<PeakHour>,
+    pub sentiment: Sentiment,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Summary {
+    pub total_posts: u64,
+    pub total_comments: u64,
+    pub total_likes: u64,
+    pub avg_engagement_rate: f64,
+    pub spam_comments_count: u64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct KeywordCount {
+    pub word: String,
+    pub count: u64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct PeakHour {
+    pub hour: u8,
+    pub post_count: u64,
+    pub avg_comments: f64,
+}
+
+#[derive(Debug, Serialize, Default)]
+pub struct Sentiment {
+    pub positive: u64,
+    pub neutral: u64,
+    pub negative: u64,
+}
