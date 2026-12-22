@@ -100,7 +100,7 @@ class DashboardController extends Controller
             'topKeywords' => collect($result['top_keywords'] ?? [])
                 ->map(fn ($k) => ['word' => $k['word'], 'count' => $k['count']])
                 ->values(),
-            'peakHours' => $result['peak_hours'] ?? [],
+            'peakHours' => collect($result['peak_hours'] ?? [])->values(),
             'sentiment' => $result['sentiment'] ?? ['positive' => 0, 'neutral' => 0, 'negative' => 0],
         ]);
     }
