@@ -228,9 +228,17 @@
                 </div>
                 <div class="panel panel-pad">
                     <h3 style="margin:0 0 14px; font-size:14px; font-weight:600;">Tren Sentimen per Hari</h3>
-                    <div class="chart-box">
-                        <canvas id="chartTrend"></canvas>
-                    </div>
+                    @if(count($latestTrend) > 0)
+                        <div class="chart-box">
+                            <canvas id="chartTrend"></canvas>
+                        </div>
+                    @else
+                        <div class="empty" style="padding:30px 10px;">
+                            <div class="icon">📈</div>
+                            <h3>Belum ada data tren</h3>
+                            <p>Data tren harian belum tersedia untuk analisis ini. Jalankan ulang analisis (upload ulang dataset) agar tren per hari terisi.</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </section>
@@ -307,13 +315,16 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-@if($analyses->isNotEmpty())
 // File input UI name
-document.getElementById('datasetFile').addEventListener('change', function(e) {
-    if (e.target.files.length > 0) {
-        document.getElementById('fileName').textContent = e.target.files[0].name;
-    }
-});
+const fileInput = document.getElementById('datasetFile');
+if (fileInput) {
+    fileInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            document.getElementById('fileName').textContent = e.target.files[0].name;
+        }
+    });
+}
+@if($analyses->isNotEmpty())
 
 // Donut Chart
 const sentCtx = document.getElementById('chartSentiment').getContext('2d');
@@ -343,7 +354,9 @@ new Chart(sentCtx, {
 });
 
 // Trend Chart
-const trendCtx = document.getElementById('chartTrend').getContext('2d');
+const trendCanvas = document.getElementById('chartTrend');
+if (trendCanvas) {
+const trendCtx = trendCanvas.getContext('2d');
 new Chart(trendCtx, {
     type: 'line',
     data: {
@@ -390,6 +403,7 @@ new Chart(trendCtx, {
         }
     }
 });
+}
 
 // Keywords Chart
 const kwCtx = document.getElementById('chartKeywords').getContext('2d');
