@@ -8,8 +8,8 @@ use regex::Regex;
 use serde_json::{Value};
 
 use crate::models::{
-    AnalyzeRequest, AnalyzeResponse, KeywordCount, Sentiment, Summary,
-    SentimentTrend, TextSentiment,
+    AnalyzeRequest, AnalyzeResponse, KeywordCount, Sentiment, SentimentTrend, Summary,
+    TextItem, TextSentiment,
 };
 
 /// Stopwords untuk konteks bahasa Indonesia + slang menfess
@@ -171,7 +171,7 @@ fn parse_timestamp(s: &str) -> Option<DateTime<Utc>> {
 
 struct ParsedRecord {
     text: String,
-    timestamp: Option<DateTime<Utc>>,
+    timestamp: Option<String>,  // String format ISO untuk frontend
     likes: u64,
     is_comment: bool,
 }
@@ -203,11 +203,12 @@ fn parse_dataset(file_path: &str) -> Result<Vec<ParsedRecord>, String> {
                     .get("timestamp")
                     .and_then(|v| v.as_str());
                 let timestamp = ts_str.and_then(parse_timestamp);
+                let timestamp_str = timestamp.map(|dt| dt.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string());
 
                 if !caption.is_empty() {
                     results.push(ParsedRecord {
                         text: caption,
-                        timestamp,
+                        timestamp: timestamp_str,
                         likes,
                         is_comment: false,
                     });
@@ -229,11 +230,12 @@ fn parse_dataset(file_path: &str) -> Result<Vec<ParsedRecord>, String> {
                                 .get("timestamp")
                                 .and_then(|v| v.as_str())
                                 .and_then(parse_timestamp);
+                            let c_timestamp_str = c_ts.map(|dt| dt.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string());
 
                             if !text.is_empty() {
                                 results.push(ParsedRecord {
                                     text,
-                                    timestamp: c_ts,
+                                    timestamp: c_timestamp_str,
                                     likes: c_obj
                                         .get("likesCount")
                                         .and_then(|v| v.as_u64())
@@ -345,14 +347,30 @@ pub async fn analyze_dataset(req: &AnalyzeRequest) -> Result<AnalyzeResponse, St
     let top_positive_texts = spam_sentiment_data.2;
     let top_negative_texts = spam_sentiment_data.3;
 
+    // Bangun daftar semua teks dengan skor sentimen & timestamp untuk feed display
+    let all_texts: Vec<TextItem> = items
+        .iter()
+        .map(|rec| {
+            let score = score_sentiment(&rec.text);
+            let sentiment_label = classify_sentiment(score);
+            TextItem {
+                text: rec.text.clone(),
+                score,
+                sentiment: sentiment_label.to_string(),
+                timestamp: rec.timestamp.clone(),
+                likes: rec.likes,
+                is_comment: rec.is_comment,
+            }
+        })
+        .collect();
+
     // Sentiment trend harian (berdasarkan timestamp)
     let mut daily_sentiment: HashMap<String, (u64, u64, u64)> = HashMap::new();
-    for rec in items.iter() {
-        if let Some(ts) = rec.timestamp {
-            let date_str = ts.format("%Y-%m-%d").to_string();
-            let score = score_sentiment(&rec.text);
+    for item in all_texts.iter() {
+        if let Some(ts) = item.timestamp.as_ref() {
+            let date_str = ts.get(0..10).unwrap_or("unknown").to_string();
             let entry = daily_sentiment.entry(date_str).or_insert((0, 0, 0));
-            match classify_sentiment(score) {
+            match item.sentiment.as_str() {
                 "positive" => entry.0 += 1,
                 "negative" => entry.2 += 1,
                 _ => entry.1 += 1,
@@ -391,5 +409,6 @@ pub async fn analyze_dataset(req: &AnalyzeRequest) -> Result<AnalyzeResponse, St
         sentiment_trend,
         top_positive_texts,
         top_negative_texts,
+        all_texts,
     })
 }

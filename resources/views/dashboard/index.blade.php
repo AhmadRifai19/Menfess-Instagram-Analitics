@@ -3,26 +3,29 @@
 @section('title', 'Dashboard Menfess Sentiment')
 
 @push('styles')
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
     :root {
-        --bg-main: #0B0F19;
-        --surface: rgba(17, 24, 39, 0.7);
-        --border: rgba(255, 255, 255, 0.08);
-        --text-main: #F8FAFC;
-        --text-muted: #94A3B8;
+        --bg-main: #09090B;
+        --surface: #111114;
+        --border: #27272A;
+        --text-main: #FAFAFA;
+        --text-muted: #A1A1AA;
         --brand: #F97316;
     }
 
     body {
-        background: var(--bg-main);
+        background: var(--bg-main); font-family: 'Plus Jakarta Sans', Inter, sans-serif;
         color: var(--text-main);
     }
 
     .glass-panel {
         background: var(--surface);
-        backdrop-filter: blur(12px);
+        
         border: 1px solid var(--border);
-        border-radius: 1.5rem;
+        border-radius: 1rem;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
     }
 
@@ -51,7 +54,7 @@
         margin-top: 2rem;
         padding: 1.5rem;
         background: linear-gradient(to bottom, transparent, rgba(15, 23, 42, 0.8));
-        backdrop-filter: blur(12px);
+        
         border-top: 1px solid var(--border);
     }
 
@@ -174,8 +177,8 @@
     }
 
     header {
-        background: rgba(15, 23, 42, 0.6);
-        backdrop-filter: blur(12px);
+        background: rgba(9, 9, 11, 0.9);
+        
         border-bottom: 1px solid var(--border);
         position: sticky;
         top: 0;

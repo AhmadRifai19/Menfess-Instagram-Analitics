@@ -113,6 +113,27 @@ class DashboardController extends Controller
             $dominantSentimentColor = '#F43F5E';
         }
 
+        $allTexts = collect($result['all_texts'] ?? [])->values();
+
+        // Fallback for old analyses that don't have all_texts
+        if ($allTexts->isEmpty()) {
+            $allTexts = collect($result['top_positive_texts'] ?? [])->map(fn ($t) => [
+                'text' => $t['text'] ?? '',
+                'score' => $t['score'] ?? 0,
+                'sentiment' => ($t['score'] ?? 0) > 0 ? 'positive' : (($t['score'] ?? 0) < 0 ? 'negative' : 'neutral'),
+                'timestamp' => null,
+                'likes' => 0,
+                'is_comment' => false,
+            ])->merge(collect($result['top_negative_texts'] ?? [])->map(fn ($t) => [
+                'text' => $t['text'] ?? '',
+                'score' => $t['score'] ?? 0,
+                'sentiment' => ($t['score'] ?? 0) > 0 ? 'positive' : (($t['score'] ?? 0) < 0 ? 'negative' : 'neutral'),
+                'timestamp' => null,
+                'likes' => 0,
+                'is_comment' => false,
+            ]))->values();
+        }
+
         return view('dashboard.show', [
             'analysis' => $analysis,
             'summary' => $summary,
@@ -130,6 +151,7 @@ class DashboardController extends Controller
                 ->values(),
             'topPositiveTexts' => collect($result['top_positive_texts'] ?? [])->values(),
             'topNegativeTexts' => collect($result['top_negative_texts'] ?? [])->values(),
+            'allTexts' => $allTexts,
             'executionTimeMs' => $result['execution_time_ms'] ?? 0,
             'dominantSentiment' => $dominantSentiment,
             'dominantSentimentClass' => $dominantSentimentClass,

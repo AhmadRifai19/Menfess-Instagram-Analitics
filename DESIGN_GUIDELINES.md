@@ -1,57 +1,53 @@
-# Design Guidelines: Menfess Sentiment Analytics (Laravel + Rust)
+# Design Guidelines: Menfess Sentiment Inspector (Social Feed Layout)
 
-## 1. Konsep & Tema Visual
-- **Gaya Utama:** Clean Dark Mode dengan sentuhan *glassmorphism* halus (latar gelap yang nyaman di mata, kartu semi-transparan dengan *border* tipis).
-- **Prioritas Layout:** *Uncluttered* — fokus pada keterbacaan angka statistik, grafik sentimen, dan potongan teks menfess.
-- **Sudut & Spasi:** Gunakan *border-radius* konsisten (`rounded-2xl` untuk kartu utama, `rounded-xl` untuk tombol/input) dan jarak antar elemen yang lega (`gap-6`, `p-6`).
+## 1. Konsep & Filosofi Visual
+- **Tema:** Social Feed Inspector — bukan dashboard admin kaku, melainkan antarmuka pembaca percakapan media sosial (*master-detail layout*) yang responsif dan modern.
+- **Gaya Visual:** Clean Dark Mode (`#09090B`) dengan *border* tipis tegas (`#27272A`) dan nuansa permukaan kartu ringan (`#111114`).
+- **Transparansi Algoritma (Nilai Jual):** Tampilkan alasan di balik skor sentimen langsung di dalam kalimat menggunakan **Word Highlighting** (sorotan warna pada kata pemicu positif/negatif/negasi).
 
-## 2. Palet Warna (Semantic Colors)
-Gunakan warna secara fungsional agar pengguna langsung memahami hasil sentimen secara instan:
-
-- **Background Utama:** `#0B0F19` (Slate sangat gelap)
-- **Surface / Kartu:** `rgba(17, 24, 39, 0.7)` dengan `backdrop-blur-md` dan border `rgba(255, 255, 255, 0.08)`
-- **Aksen Utama (Brand / Rust Engine):** `#F97316` (Orange 500) atau `#6366F1` (Indigo 500)
-- **Warna Sentimen (Wajib konsisten di grafik & badge):**
-  - **Positif:** `#10B981` (Emerald 500) | teks/badge: `#34D399`
-  - **Netral:** `#94A3B8` (Slate 400) | teks/badge: `#CBD5E1`
-  - **Negatif:** `#F43F5E` (Rose 500) | teks/badge: `#FB7185`
-- **Teks:**
-  - Judul / Angka utama: `#F8FAFC`
-  - Label / Deskripsi sekunder: `#94A3B8`
+## 2. Palet Warna & Highlighting
+- **Canvas Background:** `#09090B`
+- **Card Surface:** `#111114` (hover: `#18181B`)
+- **Border:** `#27272A`
+- **Aksen Rust Engine:** `#F97316` (Orange 500)
+- **Warna Sentimen (Badge, Filter, & Word Highlight):**
+  - **Positif:** Teks `#34D399` | Background Highlight `rgba(16, 185, 129, 0.16)` | Border `rgba(16, 185, 129, 0.35)`
+  - **Netral:** Teks `#CBD5E1` | Background Badge `rgba(148, 163, 184, 0.12)`
+  - **Negatif:** Teks `#FB7185` | Background Highlight `rgba(244, 63, 94, 0.16)` | Border `rgba(244, 63, 94, 0.35)`
+  - **Negasi (Pembalik Skor):** Teks `#FBBF24` | Garis bawah putus-putus (*dashed underline*) `rgba(251, 191, 36, 0.6)`
 
 ## 3. Tipografi
-- **Font Utama (UI & Teks Menfess):** `Inter` atau `Plus Jakarta Sans`
-- **Font Angka & Metrik (KPI / Waktu ms / Skor):** `JetBrains Mono` atau gunakan class `tabular-nums` agar angka sejajar rapi.
-- **Hierarki Ukuran:**
-  - Judul halaman: `24px–28px`, `font-semibold`
-  - Angka KPI besar: `28px–32px`, `font-bold`
-  - Teks isi menfess: `14px`, `leading-relaxed`
-  - Badge / Label kecil: `12px`, `font-medium`
+- **UI & Teks Menfess:** `Plus Jakarta Sans` atau `Inter` (ukuran isi `14px–15px`, `leading-relaxed` agar nyaman dibaca seperti *feed* sosial media).
+- **Metrik & Telemetry:** `JetBrains Mono` dengan `tabular-nums` (untuk skor `+3`, `-2`, jumlah data, dan `execution_time_ms`).
 
-## 4. Struktur Layout Dashboard
-Gunakan sistem grid responsif (*desktop-first*, tetap rapi di layar mobile):
+## 4. Arsitektur Layout (Master-Detail Split View)
+Gunakan layout 2 kolom utama di layar desktop agar pengguna bisa memfilter dan membaca tanpa pindah halaman:
 
-1. **Header Ringkas**
-   - Judul proyek: `Menfess Sentiment Engine`
-   - Indikator status server Rust: `● Engine Ready`
-   - Tombol utama: **Upload JSON Baru**
+### Top Bar (Ringkas & Sticky)
+- Judul: `Menfess Inspector`
+- **Rust Telemetry Pill:** Menampilkan badge monospace ringkas (contoh: `⚡ 1,500 posts • 12 ms`).
+- Tombol: `Upload JSON`
 
-2. **Baris 1 — KPI Cards (Grid 4 Kolom)**
-   - Total Teks Dianalisis
-   - Sentimen Dominan (dengan badge warna sesuai hasil)
-   - Total Komentar Negatif
-   - **Rust Execution Time** (misal: `12 ms`, diberi aksen warna oranye `#F97316`)
+### Kolom Kiri (40% / Sticky Panel — Overview & Kontrol)
+Panel ini tetap diam (*sticky*) saat pengguna menggulir daftar menfess di sebelah kanan:
+1. **Sentiment Pulse Bar:** Satu *stacked bar* horizontal penuh yang menunjukkan proporsi Positif (hijau) – Netral (abu) – Negatif (merah).
+2. **Donut Chart Interaktif (Chart.js):**
+   - Klik segmen **Positif / Netral / Negatif** langsung memfilter daftar *feed* di kolom kanan.
+   - Tampilkan angka total di tengah grafik.
+3. **Quick Filter Chips:** Tombol pil cepat: `Semua`, `Positif`, `Netral`, `Negatif` + dropdown urutan (`Skor Tertinggi`, `Skor Terendah`, `Terbaru`).
+4. **Search Box:** Cari kata kunci tertentu di dalam dataset secara instan (*client-side* dengan Alpine.js/JS).
 
-3. **Baris 2 — Visualisasi Utama (Grid 12 Kolom)**
-   - **Kiri (4 kolom):** *Donut Chart* (Distribusi Positif / Netral / Negatif) dengan total angka di tengah lubang donat.
-   - **Kanan (8 kolom):** *Line / Area Chart* (Tren Sentimen berdasarkan `timestamp`).
+### Kolom Kanan (60% — Social Feed Stream)
+Berisi daftar kartu kutipan menfess yang bergulir vertikal:
+- **Struktur 1 Kartu Menfess:**
+  - **Header Kartu:** Timestamp (misal: `2 jam lalu` / tanggal) + **Sentiment Badge** (contoh: `● Negatif` beserta skor monospace `-3`).
+  - **Body Teks (dengan Word Highlighting):**
+    - Kata positif otomatis dibungkus `<mark>` hijau halus.
+    - Kata negatif otomatis dibungkus `<mark>` merah halus.
+    - Kata negasi (`tidak`, `bukan`, `gk`) diberi *dashed underline* kuning agar pengguna langsung paham jika terjadi pembalikan skor.
+  - **Footer Kartu (Opsional):** Ringkasan kata yang memicu skor (contoh: `Triggered: "tidak" + "nyaman" (-1), "parah" (-1)`).
 
-4. **Baris 3 — Daftar Sorotan (Grid 2 Kolom Sejajar)**
-   - **Kolom Kiri:** *Top 5 Paling Positif* (kartu dengan aksen garis vertikal hijau di sisi kiri + badge skor seperti `+4`).
-   - **Kolom Kanan:** *Top 5 Paling Negatif* (kartu dengan aksen garis vertikal merah di sisi kiri + badge skor seperti `-3`).
-
-## 5. Interaksi & UX State
-- **Upload Zone:** Area *drag-and-drop* dengan *dashed border* yang berubah warna saat file di-*hover*.
-- **Loading State:** Saat Laravel mengirim file ke Rust, tampilkan *skeleton loader* atau *spinner* bertuliskan `"Analyzing sentiment with Rust engine..."`.
-- **Hover Effect:** Beri transisi halus pada kartu (`transition-colors duration-200`) tanpa animasi berlebihan.
-- **Empty State:** Jika belum ada dataset yang diunggah, tampilkan pesan singkat di tengah halaman beserta tombol untuk mencoba file sampel JSON.
+## 5. Interaksi & State Penting
+- **Cross-Filtering Mulus:** Mengklik segmen grafik di kiri atau *filter chip* langsung memperbarui *feed* di kanan tanpa *reload* halaman (gunakan Alpine.js atau Vue/React ringan).
+- **Hover Card:** Kartu menfess sedikit terangkat/berubah border menjadi lebih terang saat diarahkan kursor.
+- **Empty State (Filter Kosong):** Jika pencarian/filter tidak menemukan hasil, tampilkan pesan singkat dan tombol `Reset Filter`.

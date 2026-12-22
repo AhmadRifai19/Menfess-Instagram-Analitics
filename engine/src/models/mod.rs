@@ -25,6 +25,8 @@ pub struct AnalyzeResponse {
     pub top_positive_texts: Vec<TextSentiment>,
     /// Top 5 most negative texts with scores
     pub top_negative_texts: Vec<TextSentiment>,
+    /// All analyzed texts with sentiment scores and timestamps for feed display
+    pub all_texts: Vec<TextItem>,
 }
 
 #[derive(Debug, Serialize)]
@@ -69,4 +71,14 @@ pub struct SentimentTrend {
 pub struct TextSentiment {
     pub text: String,
     pub score: i32,
+}
+
+#[derive(Debug, Serialize)]
+pub struct TextItem {
+    pub text: String,
+    pub score: i32,
+    pub sentiment: String,
+    pub timestamp: Option<String>,
+    pub likes: u64,
+    pub is_comment: bool,
 }
