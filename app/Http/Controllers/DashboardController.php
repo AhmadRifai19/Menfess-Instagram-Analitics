@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Analysis;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class DashboardController extends Controller
+{
+    /**
+     * URL Rust analytics engine (lokal).
+     */
+    protected string $engineUrl = 'http://localhost:8080';
+
+    /**
+     * Dashboard utama: tampilkan form upload + daftar analisis.
+     */
+    public function index(): View
+    {
+        $analyses = Analysis::latest()->take(10)->get();
+
+        return view('dashboard.index', compact('analyses'));
+    }
+
+    /**
+     * Proses upload dataset JSON/CSV, simpan, kirim ke Rust engine, simpan hasil.
+     */
+    public function process(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'dataset' => ['required', 'file', 'extensions:json,csv', 'max:5000'],
+        ], [
+            'dataset.required' => 'File dataset wajib diunggah.',
+            'dataset.extensions' => 'File harus berformat .json atau .csv.',
+            'dataset.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        $file = $request->file('dataset');
+        $filename = 'dataset_'.time().'.'.$file->getClientOriginalExtension();
+
+        // Simpan file ke storage/app/datasets
+        $path = $file->storeAs('datasets', $filename, 'local');
+        $absolutePath = storage_path('app/'.$path);
+
+        // Panggil Rust engine
+        $response = Http::timeout(30)
+            ->post($this->engineUrl.'/api/analyze', [
+                'file_path' => $absolutePath,
+                'top_keywords_limit' => 25,
+            ]);
+
+        if ($response->failed()) {
+            \Log::error('Rust Engine Error: '.$response->body());
+
+            return redirect()
+                ->route('dashboard')
+                ->with('error', "Gagal menghubungi Rust Engine. Pastikan engine sudah berjalan di port 8080. (HTTP {$response->status()})");
+        }
+
+        $result = $response->json();
+
+        if (($result['status'] ?? null) !== 'success') {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Rust engine mengembalikan error: '.($result['message'] ?? 'tidak diketahui'));
+        }
+
+        // Simpan hasil ke database
+        Analysis::create([
+            'dataset_name' => $file->getClientOriginalName(),
+            'dataset_path' => $path,
+            'result' => $result,
+            'total_posts' => $result['summary']['total_posts'] ?? 0,
+            'total_comments' => $result['summary']['total_comments'] ?? 0,
+            'total_likes' => $result['summary']['total_likes'] ?? 0,
+            'spam_count' => $result['summary']['spam_comments_count'] ?? 0,
+            'engagement_rate' => $result['summary']['avg_engagement_rate'] ?? 0,
+            'execution_time_ms' => $result['execution_time_ms'] ?? 0,
+        ]);
+
+        return redirect()
+            ->route('dashboard')
+            ->with('success', 'Dataset berhasil dianalisis! Lihat hasil di panel sebelah kanan.');
+    }
+
+    /**
+     * Tampilkan detail satu analisis + dashboard visualisasi.
+     */
+    public function show(Analysis $analysis): View
+    {
+        $result = $analysis->result ?? [];
+
+        return view('dashboard.show', [
+            'analysis' => $analysis,
+            'summary' => $result['summary'] ?? [],
+            'topKeywords' => collect($result['top_keywords'] ?? [])
+                ->map(fn ($k) => ['word' => $k['word'], 'count' => $k['count']])
+                ->values(),
+            'peakHours' => $result['peak_hours'] ?? [],
+            'sentiment' => $result['sentiment'] ?? ['positive' => 0, 'neutral' => 0, 'negative' => 0],
+        ]);
+    }
+
+    /**
+     * Hapus satu analisis.
+     */
+    public function destroy(Analysis $analysis): RedirectResponse
+    {
+        $analysis->delete();
+
+        return redirect()
+            ->route('dashboard')
+            ->with('success', 'Analisis dihapus.');
+    }
+}
