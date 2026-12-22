@@ -73,7 +73,7 @@
         <div class="container">
             <h1>📊 Data Processor</h1>
             <div style="display:flex; gap:8px;">
-                <a href="{{ route('dashboard.index') }}" class="btn btn-sm">Dashboard</a>
+                <a href="{{ route('dashboard') }}" class="btn btn-sm">Dashboard</a>
                 <a href="{{ route('records.index') }}" class="btn btn-sm">Records</a>
             </div>
         </div>

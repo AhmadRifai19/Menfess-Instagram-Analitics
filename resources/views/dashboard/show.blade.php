@@ -181,7 +181,7 @@
                 <span class="dot"></span>
                 <span>⚡ {{ number_format($summary['total_posts'] ?? 0) }} posts • {{ $executionTimeMs }} ms</span>
             </div>
-            <a href="{{ route('dashboard.index') }}" class="btn-upload btn-primary">Upload JSON</a>
+            <a href="{{ route('dashboard') }}" class="btn-upload btn-primary">Upload JSON</a>
         </div>
     </div>
 </header>
