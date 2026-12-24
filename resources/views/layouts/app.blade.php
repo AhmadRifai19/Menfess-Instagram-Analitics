@@ -53,18 +53,20 @@
         .app-body { margin-left: var(--sidebar-w); transition: margin-left 0.25s ease; min-height: 100vh; }
         body.sidebar-collapsed .app-body { margin-left: var(--sidebar-collapsed-w) !important; }
 
-        /* Toggle button — always at the right edge of the current sidebar width */
+        /* Toggle button — inside sidebar header */
         .sidebar-toggle {
-            position: fixed; top: 1rem; left: calc(var(--sidebar-w) + 0.5rem); z-index: 70;
-            display: flex; align-items: center; justify-content: center;
             width: 36px; height: 36px; border-radius: 8px;
             border: 1px solid var(--border);
             background: var(--surface); color: var(--text);
             cursor: pointer; transition: all 0.15s ease;
-            box-shadow: 0 0 0 1px var(--border), 0 0 0 4px rgba(249,115,22,0.1);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
         }
         .sidebar-toggle:hover { background: var(--surface-hover); border-color: #3f3f46; }
         .sidebar-toggle .icon { width: 18px; height: 18px; }
+        .sidebar-toggle .icon svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .sidebar-header { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem; border-bottom: 1px solid var(--border); }
+        body.sidebar-collapsed .sidebar-header { justify-content: center; padding: 1.25rem 0.5rem; }
         body.sidebar-collapsed .sidebar-toggle { left: calc(var(--sidebar-collapsed-w) + 0.5rem); }
 
         /* Mobile adjustments */
@@ -120,16 +122,13 @@
 </head>
 <body>
 
-<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">
-    <span class="icon"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
-</button>
-
-<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
 <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
+    <div class="sidebar-header">
         <div class="sidebar-logo">M</div>
         <span>Menfess Inspector</span>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">
+            <span class="icon"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
+        </button>
     </div>
 
     <nav class="sidebar-nav">
