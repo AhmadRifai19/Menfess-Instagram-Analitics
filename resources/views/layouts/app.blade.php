@@ -112,18 +112,39 @@
         /* Hide elements when collapsed */
         body.sidebar-collapsed .sidebar .sidebar-title,
         body.sidebar-collapsed .sidebar .nav-text,
-        body.sidebar-collapsed .sidebar .sidebar-footer {
+        body.sidebar-collapsed .sidebar .engine-status,
+        body.sidebar-collapsed .sidebar .btn-upload-sidebar .nav-text {
             display: none !important;
         }
         
-        /* Center logo when collapsed */
+        /* Center logo when collapsed, hide toggle icon in collapsed state */
         body.sidebar-collapsed .sidebar .sidebar-header {
-            justify-content: center; padding: 1.25rem 0;
+            justify-content: center; padding: 1.25rem 0; gap: 0;
+        }
+        body.sidebar-collapsed .sidebar .sidebar-toggle {
+            position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%);
+            width: 32px; height: 32px; z-index: 10;
         }
         
-        /* Center nav items when collapsed */
+        /* Center nav items when collapsed, remove border-left */
         body.sidebar-collapsed .sidebar .nav-item {
             justify-content: center; padding: 0.75rem 0;
+            border-left: none !important;
+            border-right: none !important;
+        }
+        body.sidebar-collapsed .sidebar .nav-item.active {
+            border-left-color: transparent !important;
+        }
+        
+        /* Footer when collapsed — hide text, keep upload icon */
+        body.sidebar-collapsed .sidebar .sidebar-footer {
+            padding: 0.5rem 0; gap: 0.25rem;
+        }
+        body.sidebar-collapsed .sidebar .btn-upload-sidebar {
+            padding: 0.5rem; border-radius: 6px; width: 40px; margin: 0 auto;
+        }
+        body.sidebar-collapsed .sidebar .btn-upload-sidebar .icon {
+            width: 20px; height: 20px;
         }
 
         /* Main content area */
