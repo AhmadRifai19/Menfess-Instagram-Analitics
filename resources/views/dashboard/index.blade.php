@@ -35,6 +35,17 @@
     .donut-center .num { font-size: 28px; font-weight: 700; }
     .donut-center .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 
+    /* Topik & Sentimen chart */
+    .topic-chart { display: none; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .trow { display: grid; grid-template-columns: 96px 1fr 34px; gap: 10px; align-items: center; cursor: pointer; padding: 2px 0; }
+    .trow:hover .tbar { filter: brightness(1.2); }
+    .trow .tlabel { font-size: 0.75rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .trow .tlabel i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .trow .tbar { height: 12px; background: #1f1f23; border-radius: 999px; overflow: hidden; display: flex; min-width: 0; }
+    .trow .tcount { font-size: 0.7rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; text-align: right; }
+    .trow.active .tlabel, .trow.active .tcount { color: var(--text); }
+    .trow.active .tbar { outline: 2px solid rgba(249,115,22,0.55); outline-offset: 1px; }
+
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
         padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
@@ -213,6 +224,12 @@
                             <div class="lbl">Total Teks</div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Topik & Sentimen -->
+                <div class="panel panel-pad">
+                    <div class="panel-title">Topik & Sentimen <span class="muted">klik bar untuk filter</span></div>
+                    <div id="topicChart" class="topic-chart"></div>
                 </div>
 
                 <!-- Filters -->
@@ -444,7 +461,7 @@ document.querySelectorAll('#topicChips .chip').forEach(c => c.addEventListener('
     const topic = c.dataset.topic;
     // toggle: click same topic again = clear
     activeTopic = (activeTopic === topic) ? '' : topic;
-    document.querySelectorAll('#topicChips .chip').forEach(x => x.classList.toggle('active', x.dataset.topic === activeTopic));
+    syncTopicUI();
     renderFeed();
 }));
 
@@ -465,14 +482,71 @@ document.getElementById('resetFilters').addEventListener('click', () => {
     activeTopic = '';
     document.getElementById('searchInput').value = '';
     document.getElementById('sortSelect').value = 'newest';
-    document.querySelectorAll('#topicChips .chip').forEach(x => x.classList.remove('active'));
+    syncTopicUI();
     updateChips();
     renderFeed();
 });
 
+function renderTopicChart() {
+    const counts = {};
+    for (const t of ALL_TEXTS) {
+        const k = t.topic || 'umum';
+        (counts[k] ??= {positive:0, neutral:0, negative:0, total:0});
+        if (t.sentiment === 'positive') counts[k].positive++;
+        else if (t.sentiment === 'negative') counts[k].negative++;
+        else counts[k].neutral++;
+        counts[k].total++;
+    }
+    const rows = ['fasilitas','akademik','curhat','info','umum'].filter(k => counts[k] != null).sort((a,b)=>counts[b].total - counts[a].total);
+    const wrap = document.getElementById('topicChart');
+    if (rows.length > 0) wrap.style.display = 'block';
+    wrap.innerHTML = rows.map(k => {
+        const c = counts[k] ?? {positive:0,neutral:0,negative:0,total:0};
+        const barColor = (() => {
+            switch(k) {
+                case 'fasilitas': return '#FBBF24';
+                case 'akademik': return '#34D399';
+                case 'curhat': return '#FB7185';
+                case 'info': return '#F97316';
+                default: return '#A1A1AA';
+            }
+        })();
+        const total = c.total || 1;
+        const segPos = Math.round(c.positive/total*100);
+        const segNeu = Math.round(c.neutral/total*100);
+        const segNeg = Math.round(c.negative/total*100);
+        // Stacked bar: pos, neu, neg
+        return `<div class="trow" data-topic="${k}">
+            <div class="tlabel"><i style="background:${barColor}"></i>${TOPIC_LABELS[k] || k}</div>
+            <div class="tbar" style="background: linear-gradient(90deg, #34D399 ${segPos}%, #94A3B8 ${segPos}%, #94A3B8 ${segPos+segNeu}%, #FB7185 ${segPos+segNeu}%);"></div>
+            <div class="tcount mono">${c.total}</div>
+        </div>`;
+    }).join('') + '<div style="margin-top:4px;font-size:0.7rem;color:var(--muted)">Klik bar untuk filter.</div>';
+    wrap.querySelectorAll('.trow').forEach(r => r.addEventListener('click', () => {
+        const k = r.dataset.topic;
+        activeTopic = (activeTopic === k) ? '' : k;
+        syncTopicUI();
+        renderFeed();
+    }));
+    syncTopicUI();
+}
+
+function syncTopicUI() {
+    document.querySelectorAll('#topicChips .chip').forEach(x => x.classList.toggle('active', x.dataset.topic === activeTopic));
+    document.querySelectorAll('#topicChart .trow').forEach(x => x.classList.toggle('active', x.dataset.topic === activeTopic));
+}
+
+const TOPIC_LABELS = {
+    fasilitas: 'Fasilitas',
+    akademik: 'Akademik',
+    curhat: 'Curhat',
+    info: 'Info',
+    umum: 'Lainnya'
+};
+
 // Render everything
 renderDonut();
 renderFeed();
-</script>
+renderTopicChart();
 @endpush
 @endsection
