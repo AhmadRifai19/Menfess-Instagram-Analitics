@@ -60,7 +60,7 @@
         .sidebar-toggle {
             position: absolute;
             right: -16px;
-            top: 1.5rem;
+            top: 80px;
             width: 32px; height: 48px;
             border-radius: 0 8px 8px 0;
             border: 1px solid var(--border);
