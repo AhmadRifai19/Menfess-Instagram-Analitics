@@ -68,7 +68,7 @@
     @stack('styles')
 </head>
 <body>
-    @unless(request()->routeIs('dashboard.*'))
+    @unless(str_starts_with(request()->getRequestUri(), '/dashboard') || str_starts_with(request()->getRequestUri(), '/analyses'))
     <header class="app-header">
         <div class="container">
             <h1>📊 Data Processor</h1>
