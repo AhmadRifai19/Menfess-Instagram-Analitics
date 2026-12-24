@@ -33,6 +33,7 @@
         .sidebar {
             position: fixed; inset: 0 auto 0 0;
             width: var(--sidebar-w);
+            min-width: 0;
             z-index: 60;
             background: rgba(17,17,20,0.95);
             border-right: 1px solid var(--border);
