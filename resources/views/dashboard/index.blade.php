@@ -1,11 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Menfess Sentiment')
+@section('title', 'Menfess Inspector')
 
 @push('styles')
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
     :root {
         --bg: #09090B;
@@ -18,50 +15,123 @@
         --pos: #34D399;
         --neu: #CBD5E1;
         --neg: #FB7185;
+        --negation: #FBBF24;
     }
     * { box-sizing: border-box; }
     body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', Inter, sans-serif; margin:0; }
     .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-    .container-page { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+    .container-page { max-width: 1400px; margin: 0 auto; padding: 24px 20px 48px; }
+
+    /* Top bar */
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(9,9,11,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 14px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .brand-title { margin:0; font-size: 20px; font-weight: 700; letter-spacing:-0.01em; }
+    .brand-sub { margin-top:4px; font-size: 13px; color: var(--muted); }
+    .telemetry-pill { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background: rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.3); color:#FDBA74; font-size:12px; }
+    .telemetry-pill .dot { width:6px; height:6px; border-radius:50%; background:var(--brand); box-shadow:0 0 8px var(--brand); }
+
+    /* Layout */
+    .page { overflow:hidden; }
+    .split { display:grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
+    @media (max-width: 1024px) { .split { grid-template-columns: 1fr; gap: 0; } .left-panel { position: static !important; order: 2; } }
+    .left-panel { order: 1; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
     .panel-pad { padding: 20px; }
     .muted { color: var(--muted); }
 
-    /* Top bar */
-    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(9,9,11,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
-    .topbar-inner { max-width: 1280px; margin: 0 auto; padding: 14px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-    .brand-title { margin:0; font-size: 20px; font-weight: 700; letter-spacing:-0.01em; }
-    .brand-sub { margin-top:4px; font-size: 13px; color: var(--muted); }
-    .telemetry { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background: rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.3); color:#FDBA74; font-size:12px; }
-    .telemetry .dot { width:6px; height:6px; border-radius:50%; background:var(--brand); box-shadow:0 0 8px var(--brand); }
+    /* Pulse bar */
+    .pulse-bar { width: 100%; height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: #1f1f23; margin: 10px 0; }
+    .pulse-seg { height: 100%; transition: width .3s ease; flex: 1; }
+    .pulse-legend { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .pulse-legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
 
-    /* Sections */
-    .section { margin-bottom: 24px; }
-    .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom: 14px; flex-wrap:wrap; }
-    .section-title { margin:0; font-size: 16px; font-weight: 650; }
-    .section-desc { margin:4px 0 0; font-size: 13px; color: var(--muted); }
-
-    /* Alerts */
-    .alert { padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; border:1px solid transparent; }
-    .alert-error { background: rgba(244,63,94,0.1); border-color: rgba(244,63,94,0.25); color: #FDA4AF; }
-    .alert-success { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.25); color: #6EE7B7; }
-
-    /* Upload */
-    .upload-row { display:flex; gap:16px; align-items:stretch; flex-wrap:wrap; }
-    .upload-main { flex: 1 1 320px; }
-    .upload-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-    .file-input-wrap { position: relative; flex: 1 1 220px; min-width: 0; }
-    .file-input-wrap input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
-    .file-display {
-        display:flex; align-items:center; gap:10px; padding: 10px 14px; border-radius: 10px;
-        background: #0f0f12; border: 1px dashed #3f3f46; color: var(--muted); font-size: 13px; min-height: 44px;
+    /* Donut */
+    .donut-wrap { position: relative; height: 260px; }
+    .donut-center {
+        position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+        pointer-events:none;
     }
-    .file-display .name { color: #E4E4E7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .btn { display:inline-flex; align-items:center; gap:8px; padding: 10px 16px; border-radius: 10px; border:1px solid var(--border); background: #18181B; color: var(--text); font-size: 13px; font-weight: 600; cursor:pointer; text-decoration:none; font-family:inherit; transition: all .15s ease; white-space:nowrap; }
-    .btn:hover { background:#27272A; border-color:#3f3f46; }
-    .btn-primary { background: var(--brand); border-color: var(--brand); color:#fff; }
-    .btn-primary:hover { background:#ea6c0a; }
-    .btn-ghost { background: transparent; }
+    .donut-center .num { font-size: 28px; font-weight: 700; }
+    .donut-center .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+    /* Filters */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+        padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+        background: transparent; color: var(--muted); font-size: 12px; font-weight: 600;
+        cursor: pointer; transition: all .15s ease; font-family: inherit;
+    }
+    .chip:hover { border-color: #3f3f46; color: var(--text); }
+    .chip.active { color: #fff; border-color: #52525b; background: #27272A; }
+    .chip.active.pos { color: var(--pos); border-color: var(--pos-border); background: var(--pos-bg); }
+    .chip.active.neu { color: var(--neu); border-color: rgba(148,163,184,0.35); background: var(--neu-bg); }
+    .chip.active.neg { color: var(--neg); border-color: var(--neg-border); background: var(--neg-bg); }
+
+    .controls-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .search-input, .sort-select {
+        background: #0f0f12; border: 1px solid var(--border); color: var(--text);
+        padding: 10px 12px; border-radius: 10px; font-size: 13px; font-family: inherit;
+        outline: none; transition: border-color .15s ease;
+    }
+    .search-input { flex: 1; min-width: 0; }
+    .search-input:focus, .sort-select:focus { border-color: #52525b; }
+    .search-input::placeholder { color: #71717a; }
+    .sort-select option { background: #111114; }
+
+    /* Feed */
+    .feed-header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px; gap:12px; flex-wrap:wrap; }
+    .feed-title { font-size: 15px; font-weight: 600; margin:0; }
+    .feed-count { font-size: 12px; color: var(--muted); }
+    .feed-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .feed-card {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+        padding: 16px 18px; transition: all .15s ease;
+    }
+    .feed-card:hover { background: var(--surface-hover); border-color: #3f3f46; transform: translateY(-1px); }
+    .feed-meta { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom: 10px; flex-wrap:wrap; }
+    .feed-time { font-size: 12px; color: var(--muted); }
+    .feed-badge {
+        display:inline-flex; align-items:center; gap:8px; padding: 4px 10px; border-radius: 999px;
+        font-size: 11px; font-weight: 700; letter-spacing: .02em;
+    }
+    .feed-badge.pos { color: var(--pos); background: var(--pos-bg); border: 1px solid var(--pos-border); }
+    .feed-badge.neu { color: var(--neu); background: var(--neu-bg); border: 1px solid rgba(148,163,184,0.25); }
+    .feed-badge.neg { color: var(--neg); background: var(--neg-bg); border: 1px solid var(--neg-border); }
+    .feed-badge .score { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .feed-body {
+        font-size: 14px; line-height: 1.75; color: #E4E4E7; white-space: pre-wrap; word-wrap: break-word;
+    }
+    .feed-footer { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #27272A; font-size: 11px; color: #71717A; }
+    .feed-footer .trigger { color: #A1A1AA; }
+
+    /* Highlights */
+    mark.hl-pos {
+        background: var(--pos-bg); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.2);
+        padding: 0 3px; border-radius: 4px;
+    }
+    mark.hl-neg {
+        background: var(--neg-bg); color: #FDA4AF; border: 1px solid rgba(244,63,94,0.2);
+        padding: 0 3px; border-radius: 4px;
+    }
+    mark.hl-negation {
+        background: transparent; color: var(--negation);
+        border-bottom: 1px dashed rgba(251, 191, 36, 0.7);
+        padding: 0 2px;
+    }
+
+    /* Empty state */
+    .empty-feed {
+        padding: 48px 20px; text-align: center; border: 1px dashed #3f3f46; border-radius: 14px;
+        background: rgba(255,255,255,0.01);
+    }
+    .empty-feed h3 { margin: 0 0 8px; font-size: 16px; }
+    .empty-feed p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .btn-reset {
+        padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer;
+    }
+    .btn-reset:hover { background: var(--surface-hover); }
 
     /* KPI */
     .kpi-grid { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
@@ -72,13 +142,7 @@
     .kpi-value { font-size: 30px; font-weight: 700; line-height: 1.1; }
     .kpi-meta { margin-top: 8px; font-size: 12px; color: #71717A; }
 
-    /* Charts */
-    .charts-grid { display:grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 16px; }
-    @media (max-width: 980px) { .charts-grid { grid-template-columns: 1fr; } }
-    .chart-box { position: relative; height: 300px; width: 100%; }
-    .chart-box-sm { position: relative; height: 280px; width: 100%; }
-
-    /* History table */
+    /* Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { text-align: left; padding: 12px 14px; color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--border); }
@@ -104,61 +168,20 @@
 <header class="topbar">
     <div class="topbar-inner">
         <div>
-            <h1 class="brand-title">Menfess Sentiment Dashboard</h1>
-            <div class="brand-sub">Kelola dataset, jalankan analisis Rust Engine, dan lihat ringkasan sentimen.</div>
+            <h1 class="brand-title">Menfess Inspector</h1>
+            <div class="brand-sub">Kelola dataset, jalankan analisis, dan baca feed menfess.</div>
         </div>
-        <div class="telemetry mono">
+        <div class="telemetry-pill mono">
             <span class="dot"></span>
-            <span>Engine Ready • Port 8080</span>
+            <span>⚡ {{ number_format($summary['total_posts'] ?? 0) }} posts • {{ $executionTimeMs }} ms</span>
         </div>
+        <a href="{{ route('dashboard.process') }}" class="btn btn-primary">Upload JSON</a>
     </div>
 </header>
 
 <div class="container-page">
-    @if($errors->any())
-        <div class="alert alert-error">
-            @foreach($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="alert alert-error">{{ session('error') }}</div>
-    @endif
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-
-    <!-- 1. Upload / Tambah Data -->
-    <section class="section">
-        <div class="section-head">
-            <div>
-                <h2 class="section-title">1. Tambah Data Baru</h2>
-                <p class="section-desc">Upload file JSON/CSV hasil scraping Apify untuk dianalisis oleh Rust Engine.</p>
-            </div>
-        </div>
-        <div class="panel panel-pad">
-            <form action="{{ route('dashboard.process') }}" method="POST" enctype="multipart/form-data" class="upload-row">
-                @csrf
-                <div class="upload-main">
-                    <div class="file-input-wrap">
-                        <input type="file" name="dataset" id="datasetFile" accept=".json,.csv" required>
-                        <div class="file-display">
-                            <span>📄</span>
-                            <span class="name" id="fileName">Pilih file dataset (.json / .csv)...</span>
-                        </div>
-                    </div>
-                    <div class="muted" style="font-size:12px; margin-top:8px;">Maks 5MB. Format didukung: JSON (Apify) atau CSV.</div>
-                </div>
-                <div class="upload-actions">
-                    <button type="submit" class="btn btn-primary">⚡ Proses & Analisis</button>
-                </div>
-            </form>
-        </div>
-    </section>
-
     @if($analyses->isEmpty())
-        <section class="section">
+        <section class="section" style="order:2;">
             <div class="panel">
                 <div class="empty">
                     <div class="icon">📊</div>
@@ -175,270 +198,255 @@
             $latestSentiment = $latestResult['sentiment'] ?? ['positive' => 0, 'neutral' => 0, 'negative' => 0];
             $latestTrend = $latestResult['sentiment_trend'] ?? [];
             $latestKeywords = $latestResult['top_keywords'] ?? [];
-            $totalSent = ($latestSentiment['positive'] ?? 0) + ($latestSentiment['neutral'] ?? 0) + ($latestSentiment['negative'] ?? 0);
+            $totalSent = max(1, ($latestSentiment['positive'] ?? 0) + ($latestSentiment['neutral'] ?? 0) + ($latestSentiment['negative'] ?? 0));
+            $posPct = (($latestSentiment['positive'] ?? 0) / $totalSent) * 100;
+            $neuPct = (($latestSentiment['neutral'] ?? 0) / $totalSent) * 100;
+            $negPct = (($latestSentiment['negative'] ?? 0) / $totalSent) * 100;
         @endphp
 
-        <!-- 2. Ringkasan Terbaru -->
-        <section class="section">
-            <div class="section-head">
-                <div>
-                    <h2 class="section-title">2. Ringkasan Analisis Terbaru</h2>
-                    <p class="section-desc">Sumber: <span style="color:#E4E4E7;">{{ $latest->dataset_name }}</span> · {{ $latest->created_at->format('d M Y, H:i') }} · {{ $latest->created_at->diffForHumans() }}</p>
+        <!-- LEFT PANEL: Overview & Controls -->
+        <aside class="left-panel">
+            <div class="panel">
+                <div class="panel-title">Sentiment Pulse <span>{{ number_format($totalSent) }} teks</span></div>
+                <div class="pulse-bar">
+                    <div class="pulse-seg" style="width: {{ $posPct }}%; background: var(--pos);"></div>
+                    <div class="pulse-seg" style="width: {{ $neuPct }}%; background: var(--neu);"></div>
+                    <div class="pulse-seg" style="width: {{ $negPct }}%; background: var(--neg);"></div>
                 </div>
-                <a href="{{ route('dashboard.show', $latest) }}" class="btn">Buka Inspector →</a>
-            </div>
-            <div class="kpi-grid">
-                <div class="panel kpi">
-                    <div class="kpi-label">Total Teks Dianalisis</div>
-                    <div class="kpi-value mono" style="color:#FAFAFA;">{{ number_format($latestSummary['total_texts_analyzed'] ?? $totalSent) }}</div>
-                    <div class="kpi-meta">{{ number_format($latestSummary['total_posts'] ?? 0) }} post · {{ number_format($latestSummary['total_comments'] ?? 0) }} komentar</div>
-                </div>
-                <div class="panel kpi">
-                    <div class="kpi-label">Positif</div>
-                    <div class="kpi-value mono" style="color:var(--pos);">{{ number_format($latestSentiment['positive'] ?? 0) }}</div>
-                    <div class="kpi-meta">{{ $totalSent > 0 ? round((($latestSentiment['positive'] ?? 0) / $totalSent) * 100, 1) : 0 }}% dari total</div>
-                </div>
-                <div class="panel kpi">
-                    <div class="kpi-label">Netral</div>
-                    <div class="kpi-value mono" style="color:#94A3B8;">{{ number_format($latestSentiment['neutral'] ?? 0) }}</div>
-                    <div class="kpi-meta">{{ $totalSent > 0 ? round((($latestSentiment['neutral'] ?? 0) / $totalSent) * 100, 1) : 0 }}% dari total</div>
-                </div>
-                <div class="panel kpi">
-                    <div class="kpi-label">Negatif</div>
-                    <div class="kpi-value mono" style="color:var(--neg);">{{ number_format($latestSentiment['negative'] ?? 0) }}</div>
-                    <div class="kpi-meta">Waktu proses: <span class="mono" style="color:#FDBA74;">{{ $latestResult['execution_time_ms'] ?? 0 }} ms</span></div>
+                <div class="pulse-legend">
+                    <span><i style="background:var(--pos)"></i>Positif {{ number_format($latestSentiment['positive'] ?? 0) }}</span>
+                    <span><i style="background:var(--neu)"></i>Netral {{ number_format($latestSentiment['neutral'] ?? 0) }}</span>
+                    <span><i style="background:var(--neg)"></i>Negatif {{ number_format($latestSentiment['negative'] ?? 0) }}</span>
                 </div>
             </div>
-        </section>
 
-        <!-- 3. Visualisasi -->
-        <section class="section">
-            <div class="section-head">
-                <div>
-                    <h2 class="section-title">3. Visualisasi Sentimen</h2>
-                    <p class="section-desc">Distribusi dan tren sentimen dari analisis terbaru.</p>
-                </div>
-            </div>
-            <div class="charts-grid">
-                <div class="panel panel-pad">
-                    <h3 style="margin:0 0 14px; font-size:14px; font-weight:600;">Distribusi Sentimen</h3>
-                    <div class="chart-box">
-                        <canvas id="chartSentiment"></canvas>
+            <div class="panel">
+                <div class="panel-title">Distribusi Sentimen <span class="muted">klik untuk filter</span></div>
+                <div class="donut-wrap">
+                    <canvas id="sentimentDonut"></canvas>
+                    <div class="donut-center">
+                        <div class="num mono" id="donutTotal">{{ number_format($totalSent) }}</div>
+                        <div class="lbl">Total</div>
                     </div>
                 </div>
-                <div class="panel panel-pad">
-                    <h3 style="margin:0 0 14px; font-size:14px; font-weight:600;">Tren Sentimen per Hari</h3>
-                    @if(count($latestTrend) > 0)
-                        <div class="chart-box">
-                            <canvas id="chartTrend"></canvas>
-                        </div>
-                    @else
-                        <div class="empty" style="padding:30px 10px;">
-                            <div class="icon">📈</div>
-                            <h3>Belum ada data tren</h3>
-                            <p>Data tren harian belum tersedia untuk analisis ini. Jalankan ulang analisis (upload ulang dataset) agar tren per hari terisi.</p>
-                        </div>
-                    @endif
-                </div>
             </div>
-        </section>
 
-        <!-- 4. Keywords -->
-        <section class="section">
-            <div class="section-head">
-                <div>
-                    <h2 class="section-title">4. Top Keywords</h2>
-                    <p class="section-desc">Kata yang paling sering muncul pada caption postingan.</p>
-                </div>
-            </div>
-            <div class="panel panel-pad">
-                <div class="chart-box-sm">
-                    <canvas id="chartKeywords"></canvas>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. Riwayat -->
-        <section class="section">
-            <div class="section-head">
-                <div>
-                    <h2 class="section-title">5. Riwayat Analisis</h2>
-                    <p class="section-desc">Semua dataset yang pernah dianalisis. Klik "Lihat Detail" untuk membuka Inspector.</p>
-                </div>
-            </div>
             <div class="panel">
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Dataset</th>
-                                <th>Post</th>
-                                <th>Komentar</th>
-                                <th>Positif</th>
-                                <th>Netral</th>
-                                <th>Negatif</th>
-                                <th>Waktu</th>
-                                <th style="text-align:right;">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($analyses as $a)
-                                @php
-                                    $res = $a->result ?? [];
-                                    $sent = $res['sentiment'] ?? [];
-                                    $pos = $sent['positive'] ?? 0;
-                                    $neu = $sent['neutral'] ?? 0;
-                                    $neg = $sent['negative'] ?? 0;
-                                @endphp
-                                <tr>
-                                    <td>
-                                        <div class="file-name">{{ $a->dataset_name }}</div>
-                                        <div class="file-meta">{{ $a->created_at->format('d M Y, H:i') }}</div>
-                                    </td>
-                                    <td class="mono" style="color:#D4D4D8;">{{ number_format($a->total_posts) }}</td>
-                                    <td class="mono" style="color:#D4D4D8;">{{ number_format($a->total_comments) }}</td>
-                                    <td class="mono" style="color:#34D399;">{{ number_format($pos) }}</td>
-                                    <td class="mono" style="color:#A1A1AA;">{{ number_format($neu) }}</td>
-                                    <td class="mono" style="color:#FB7185;">{{ number_format($neg) }}</td>
-                                    <td class="muted" style="white-space:nowrap;">{{ $a->created_at->diffForHumans() }}</td>
-                                    <td>
-                                        <div class="actions">
-                                            <a href="{{ route('dashboard.show', $a) }}" class="btn btn-sm">Lihat Detail</a>
-                                            <form action="{{ route('dashboard.destroy', $a) }}" method="POST" onsubmit="return confirm('Hapus analisis ini?')">
-                                                @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                <div class="panel-title">Filter & Pencarian</div>
+                <div class="chips" id="filterChips">
+                    <button class="chip active" data-filter="all">Semua</button>
+                    <button class="chip pos" data-filter="positive">Positif</button>
+                    <button class="chip neu" data-filter="neutral">Netral</button>
+                    <button class="chip neg" data-filter="negative">Negatif</button>
+                </div>
+                <div class="controls-row">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Cari kata kunci..." />
+                    <select id="sortSelect" class="sort-select">
+                        <option value="newest">Terbaru</option>
+                        <option value="score_desc">Skor Tertinggi</option>
+                        <option value="score_asc">Skor Terendah</option>
+                    </select>
                 </div>
             </div>
-        </section>
+
+            <div class="panel">
+                <div class="panel-title">Top Keywords</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    @forelse($latestKeywords->take(12) as $kw)
+                        <span style="padding:6px 10px; border-radius:999px; background:#18181B; border:1px solid #27272A; font-size:12px; color:#D4D4D8;">
+                            {{ $kw['word'] }} <span class="mono" style="color:#71717A;">{{ $kw['count'] }}</span>
+                        </span>
+                    @empty
+                        <span class="muted" style="font-size:13px;">Tidak ada keyword.</span>
+                    @endforelse
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT PANEL: Social Feed Stream -->
+        <main style="order:2;">
+            <div class="feed-header">
+                <div>
+                    <h2 class="feed-title">Social Feed Stream</h2>
+                    <div class="feed-count"><span id="feedCount">0</span> item ditampilkan</div>
+                </div>
+                <div class="muted" style="font-size:12px;">Highlight: <mark class="hl-pos">positif</mark> <mark class="hl-neg">negatif</mark> <mark class="hl-negation">negasi</mark></div>
+            </div>
+
+            <div id="feedList" class="feed-list"></div>
+            <div id="emptyState" class="empty-feed" style="display:none;">
+                <h3>Tidak ada hasil</h3>
+                <p>Filter atau pencarian tidak menemukan menfess yang cocok.</p>
+                <button class="btn-reset" id="resetFilters">Reset Filter</button>
+            </div>
+        </main>
     @endif
 </div>
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-// File input UI name
-const fileInput = document.getElementById('datasetFile');
-if (fileInput) {
-    fileInput.addEventListener('change', function(e) {
-        if (e.target.files.length > 0) {
-            document.getElementById('fileName').textContent = e.target.files[0].name;
-        }
+// Dummy data for initial render - will be overridden by Laravel Blade variables
+const ALL_TEXTS = @json($analyses->isEmpty() ? [] : collect($analyses->first()->result ?? [])->pluck('all_texts') ?? []);
+// Fallback if all_texts not available
+if (!ALL_TEXTS || ALL_TEXTS.length === 0) {
+    ALL_TEXTS = @json($analyses->isEmpty() ? [] : collect($analyses->first()->result ?? [])->pluck('top_positive_texts') ?? []);
+}
+
+const SENTIMENT_COLORS = {
+    positive: '{{ $pos }}',
+    neutral: '{{ $neu }}',
+    negative: '{{ $neg }}',
+};
+
+// Simple highlight function
+function highlightText(text) {
+    if (!text) return '';
+    const safe = text.replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+    // Basic highlighting without full lexicon
+    const pos = ['bagus','keren','mantap','senang','suka'];
+    const neg = ['jelek','buruk','parah','gila','ampas'];
+    let html = safe;
+    for (const w of pos) {
+        const re = new RegExp(`(^|[^\w])${w}([\W]|$)`, 'gi');
+        html = html.replace(re, '<mark style="background:#34D399;color:#6EE7B7;padding:0 3px;border-radius:4px;">$&</mark>');
+    }
+    for (const w of neg) {
+        const re = new RegExp(`(^|[^\w])${w}([\W]|$)`, 'gi');
+        html = html.replace(re, '<mark style="background:#FB7185;color:#FDA4AF;padding:0 3px;border-radius:4px;">$&</mark>');
+    }
+    return html;
+}
+
+function formatRelativeTime(iso) {
+    if (!iso) return 'Baru';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return 'Baru';
+    const diff = Date.now() - d.getTime();
+    if (diff < 60000) return 'Baru';
+    if (diff < 3600000) return Math.floor(diff/60000) + ' menit';
+    if (diff < 86400000) return Math.floor(diff/3600000) + ' jam';
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+}
+
+let activeFilter = 'all';
+let activeSearch = '';
+let activeSort = 'newest';
+
+function currentItems() {
+    let items = ALL_TEXTS.filter(t => {
+        if (activeFilter !== 'all' && t.sentiment !== activeFilter) return false;
+        if (activeSearch && !t.text.toLowerCase().includes(activeSearch)) return false;
+        return true;
+    });
+    items = items.slice();
+    if (activeSort === 'newest') {
+        items.sort((a,b) => {
+            const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+            const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+            return tb - ta;
+        });
+    } else if (activeSort === 'score_desc') {
+        items.sort((a,b) => b.score - a.score);
+    } else if (activeSort === 'score_asc') {
+        items.sort((a,b) => a.score - b.score);
+    }
+    return items;
+}
+
+function renderFeed() {
+    const items = currentItems();
+    document.getElementById('feedCount').textContent = items.length;
+    const feed = document.getElementById('feedList');
+    const empty = document.getElementById('emptyState');
+    feed.innerHTML = '';
+    empty.style.display = items.length === 0 ? 'block' : 'none';
+
+    items.slice(0, 200).forEach((t, idx) => {
+        const cls = t.sentiment === 'positive' ? 'pos' : (t.sentiment === 'negative' ? 'neg' : 'neu');
+        const sign = t.score > 0 ? '+' : '';
+        const card = document.createElement('div');
+        card.className = 'feed-card';
+        card.innerHTML = `
+            <div class="feed-meta">
+                <span class="feed-time">${formatRelativeTime(t.timestamp)}</span>
+                <span class="feed-badge ${cls}"><span>●</span> ${t.sentiment} <span class="score">${sign}${t.score}</span></span>
+            </div>
+            <div class="feed-body">${highlightText(t.text)}</div>
+            ${t.likes ? `<div class="feed-footer">❤️ ${t.likes} likes ${t.is_comment ? '• komentar' : ''}</div>` : ''}
+        `;
+        feed.appendChild(card);
     });
 }
-@if($analyses->isNotEmpty())
 
-// Donut Chart
-const sentCtx = document.getElementById('chartSentiment').getContext('2d');
-new Chart(sentCtx, {
+// Donut chart
+const donutCtx = document.getElementById('sentimentDonut').getContext('2d');
+const sentValues = [
+    {{ $latestSentiment['positive'] ?? 0 }},
+    {{ $latestSentiment['neutral'] ?? 0 }},
+    {{ $latestSentiment['negative'] ?? 0 }},
+];
+new Chart(donutCtx, {
     type: 'doughnut',
-    data: {
-        labels: ['Positif', 'Netral', 'Negatif'],
-        datasets: [{
-            data: [
-                {{ $latestSentiment['positive'] ?? 0 }},
-                {{ $latestSentiment['neutral'] ?? 0 }},
-                {{ $latestSentiment['negative'] ?? 0 }},
-            ],
-            backgroundColor: ['#34D399', '#94A3B8', '#FB7185'],
-            borderWidth: 0,
-            hoverOffset: 4,
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '70%',
-        plugins: {
-            legend: { position: 'bottom', labels: { color: '#A1A1AA', font: { size: 12, family: 'Plus Jakarta Sans' } } },
-        }
-    }
+    data: { labels: ['Positif','Netral','Negatif'], datasets: [{ data: sentValues, backgroundColor: ['{{ $pos }}','{{ $neu }}','{{ $neg }}'], borderWidth: 0, hoverOffset: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: '{{ $muted }}', font: { size: 12 } } } } }
 });
 
-// Trend Chart
-const trendCanvas = document.getElementById('chartTrend');
-if (trendCanvas) {
-const trendCtx = trendCanvas.getContext('2d');
+// Trend chart
+const trendCtx = document.getElementById('chartTrend').getContext('2d');
 new Chart(trendCtx, {
     type: 'line',
     data: {
-        labels: @json(collect($latestTrend)->pluck('date')),
+        labels: @json($latestTrend ? collect($latestTrend)->pluck('date') : []),
         datasets: [
-            {
-                label: 'Positif',
-                data: @json(collect($latestTrend)->pluck('positive')),
-                borderColor: '#34D399',
-                backgroundColor: 'rgba(52, 211, 153, 0.1)',
-                fill: true,
-                tension: 0.3,
-                pointRadius: 2,
-            },
-            {
-                label: 'Netral',
-                data: @json(collect($latestTrend)->pluck('neutral')),
-                borderColor: '#94A3B8',
-                backgroundColor: 'rgba(148, 163, 184, 0.1)',
-                fill: true,
-                tension: 0.3,
-                pointRadius: 2,
-            },
-            {
-                label: 'Negatif',
-                data: @json(collect($latestTrend)->pluck('negative')),
-                borderColor: '#FB7185',
-                backgroundColor: 'rgba(244, 63, 94, 0.1)',
-                fill: true,
-                tension: 0.3,
-                pointRadius: 2,
-            }
+            { label: 'Positif', data: @json($latestTrend ? collect($latestTrend)->pluck('positive') : []), borderColor: '{{ $pos }}', backgroundColor: 'rgba(52,211,153,0.1)', fill: true, tension: 0.3, pointRadius: 2 },
+            { label: 'Netral', data: @json($latestTrend ? collect($latestTrend)->pluck('neutral') : []), borderColor: '{{ $neu }}', backgroundColor: 'rgba(148,163,184,0.1)', fill: true, tension: 0.3, pointRadius: 2 },
+            { label: 'Negatif', data: @json($latestTrend ? collect($latestTrend)->pluck('negative') : []), borderColor: '{{ $neg }}', backgroundColor: 'rgba(244,63,94,0.1)', fill: true, tension: 0.3, pointRadius: 2 }
         ]
     },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: { position: 'top', labels: { color: '#A1A1AA', font: { size: 11, family: 'Plus Jakarta Sans' } } }
-        },
-        scales: {
-            x: { ticks: { color: '#71717A', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
-            y: { beginAtZero: true, ticks: { color: '#71717A', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
-        }
-    }
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: '{{ $muted }}', font: { size: 11 } } } }, scales: { x: { ticks: { color: '{{ $muted }}', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { beginAtZero: true, ticks: { color: '{{ $muted }}', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } } } }
 });
-}
 
-// Keywords Chart
+// Keywords chart
 const kwCtx = document.getElementById('chartKeywords').getContext('2d');
 new Chart(kwCtx, {
     type: 'bar',
-    data: {
-        labels: @json(collect($latestKeywords)->take(15)->pluck('word')),
-        datasets: [{
-            label: 'Frekuensi',
-            data: @json(collect($latestKeywords)->take(15)->pluck('count')),
-            backgroundColor: '#F97316',
-            borderRadius: 6,
-        }]
-    },
-    options: {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-            x: { beginAtZero: true, ticks: { color: '#71717A', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
-            y: { ticks: { color: '#71717A', font: { size: 11, family: 'JetBrains Mono' } }, grid: { display: false } }
-        }
-    }
+    data: { labels: @json($latestKeywords ? collect($latestKeywords)->take(15)->pluck('word') : []), datasets: [{ label: 'Frekuensi', data: @json($latestKeywords ? collect($latestKeywords)->take(15)->pluck('count') : []), backgroundColor: '#F97316', borderRadius: 6 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: '{{ $muted }}', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { ticks: { color: '{{ $muted }}', font: { size: 11, family: 'JetBrains Mono' } }, grid: { display: false } } } }
 });
-@endif
+
+// Filters
+document.querySelectorAll('#filterChips .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        activeFilter = chip.dataset.filter;
+        document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === activeFilter));
+        renderFeed();
+    });
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+    activeSearch = e.target.value.trim().toLowerCase();
+    renderFeed();
+});
+
+document.getElementById('sortSelect').addEventListener('change', (e) => {
+    activeSort = e.target.value;
+    renderFeed();
+});
+
+document.getElementById('resetFilters').addEventListener('click', () => {
+    activeFilter = 'all';
+    activeSearch = '';
+    activeSort = 'newest';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('sortSelect').value = 'newest';
+    document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
+    document.querySelector('#filterChips .chip[data-filter="all"]').classList.add('active');
+    renderFeed();
+});
+
+renderFeed();
 </script>
 @endpush
-
-@endsection
