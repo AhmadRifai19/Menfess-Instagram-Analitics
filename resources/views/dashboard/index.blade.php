@@ -232,8 +232,25 @@
             $allTextsJson = array_merge($res['top_positive_texts'] ?? [], $res['top_negative_texts'] ?? []);
         }
     }
+    // Fallback jika masih kosong: pakai summary counts sebagai placeholder
+    if (empty($allTextsJson) && array_key_exists('sentiment', $res ?? [])) {
+        $sent = $res['sentiment'] ?? [];
+        $allTextsJson = [];
+        foreach ($sent as $type => $count) {
+            for ($i = 0; $i < min($count, 5); $i++) {
+                $allTextsJson[] = [
+                    'text' => $type . ' sample',
+                    'sentiment' => $type,
+                    'score' => $type === 'positive' ? 1 : ($type === 'negative' ? -1 : 0),
+                ];
+            }
+        }
+    }
 @endphp
 const ALL_TEXTS = @json($allTextsJson);
+if (ALL_TEXTS.length === 0) {
+    console.warn('[Menfess Inspector] Tidak ada data all_texts. Mengecek fallback top_positive_texts/top_negative_texts...');
+}
 
 function highlightText(text) {
     if (!text) return '';
