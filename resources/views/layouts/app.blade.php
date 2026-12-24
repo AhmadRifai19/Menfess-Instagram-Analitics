@@ -21,8 +21,8 @@
             --neu: #CBD5E1;
             --neg: #FB7185;
             --negation: #FBBF24;
-            --sidebar-w: 260px;
-            --sidebar-collapsed-w: 68px;
+            --sidebar-w: 280px;
+            --sidebar-collapsed-w: 72px;
         }
         * { box-sizing: border-box; }
         body { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
