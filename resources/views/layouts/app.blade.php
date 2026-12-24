@@ -28,16 +28,51 @@
         .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
         a { color: inherit; text-decoration: none; }
 
-        /* Sidebar */
+        /* Sidebar — LEFT, fixed */
         .sidebar {
-            position: fixed; inset: 0 0 0 auto;
+            position: fixed; inset: 0 auto 0 0;
             width: var(--sidebar-w);
             z-index: 60;
             background: rgba(17,17,20,0.95);
             border-right: 1px solid var(--border);
             display: flex; flex-direction: column;
             backdrop-filter: blur(12px);
+            transition: transform 0.25s ease;
         }
+        /* Mobile: hidden by default */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .app-body { margin-left: 0; }
+        }
+        @media (min-width: 1025px) {
+            .app-body { margin-left: var(--sidebar-w); }
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed; inset: 0; z-index: 55;
+            background: rgba(0,0,0,0.4);
+        }
+        @media (max-width: 1024px) {
+            .sidebar-backdrop.show { display: block; }
+        }
+
+        /* Toggle button (hamburger) — top-left corner */
+        .sidebar-toggle {
+            position: fixed; top: 1rem; left: 1rem; z-index: 70;
+            display: none; align-items: center; justify-content: center;
+            width: 36px; height: 36px; border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface); color: var(--text);
+            cursor: pointer; transition: all 0.15s ease;
+        }
+        .sidebar-toggle:hover { background: var(--surface-hover); border-color: #3f3f46; }
+        .sidebar-toggle .icon { width: 18px; height: 18px; }
+        @media (max-width: 1024px) {
+            .sidebar-toggle { display: flex; }
+        }
+
         .sidebar-brand {
             display: flex; align-items: center; gap: 0.75rem;
             padding: 1.25rem;
@@ -67,8 +102,17 @@
         }
         .engine-dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; box-shadow: 0 0 6px #34D399; }
 
-        /* Main content area - shifted right by sidebar width */
-        .app-body { margin-left: var(--sidebar-w); min-height: 100vh; }
+        .btn-upload-sidebar {
+            width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.625rem 1rem; border-radius: 0.625rem; border: 1px solid var(--brand);
+            background: var(--brand); color: #fff; font-size: 0.875rem; font-weight: 600;
+            cursor: pointer; transition: all 0.15s ease;
+        }
+        .btn-upload-sidebar:hover { background: #ea6c0a; }
+        .btn-upload-sidebar .icon svg { stroke: #fff; }
+
+        /* Main content area */
+        .app-body { min-height: 100vh; }
         .container { max-width: none; margin: 0 auto; padding: 1.5rem 2rem; width: 100%; }
         .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
         .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
@@ -125,16 +169,6 @@
         .form-input:focus { outline: none; border-color: #52525b; }
         .form-input::placeholder { color: #52525b; }
 
-        /* Upload button in sidebar */
-        .btn-upload-sidebar {
-            width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-            padding: 0.625rem 1rem; border-radius: 0.625rem; border: 1px solid var(--brand);
-            background: var(--brand); color: #fff; font-size: 0.875rem; font-weight: 600;
-            cursor: pointer; transition: all 0.15s ease;
-        }
-        .btn-upload-sidebar:hover { background: #ea6c0a; }
-        .btn-upload-sidebar .icon svg { stroke: #fff; }
-
         /* Page header actions */
         .page-actions { display: flex; align-items: center; gap: 0.75rem; }
         .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; background: var(--surface-hover); color: var(--text); transition: all 0.15s ease; }
@@ -142,18 +176,18 @@
         .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
         .btn-primary:hover { background: #ea6c0a; }
         .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
-
-        @media (max-width: 1024px) {
-            .sidebar { transform: translateX(-100%); transition: transform 0.25s ease; }
-            .sidebar.open { transform: translateX(0); }
-            .app-body { margin-left: 0; }
-        }
     </style>
     @stack('styles')
 </head>
 <body>
 
-<aside class="sidebar">
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu">
+    <span class="icon"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
+</button>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
         <div class="sidebar-logo">M</div>
         <span>Menfess Inspector</span>
@@ -220,6 +254,28 @@
 
 @push('scripts')
 <script>
+const sidebar = document.getElementById('sidebar');
+const toggle = document.getElementById('sidebarToggle');
+const backdrop = document.getElementById('sidebarBackdrop');
+
+function openSidebar() {
+    sidebar.classList.add('open');
+    backdrop.classList.add('show');
+}
+function closeSidebar() {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('show');
+}
+
+toggle.addEventListener('click', () => {
+    if (sidebar.classList.contains('open')) closeSidebar(); else openSidebar();
+});
+backdrop.addEventListener('click', closeSidebar);
+
+// Close sidebar on route change (mobile)
+window.addEventListener('turbo:load', closeSidebar);
+window.addEventListener('load', closeSidebar);
+
 const dz = document.getElementById('dropzone');
 const fi = document.getElementById('datasetFile');
 const dzLabel = document.getElementById('dropzoneFile');
