@@ -40,10 +40,11 @@
             backdrop-filter: blur(12px);
             transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        .sidebar-header { position: relative; }
 
         /* Sidebar Header */
         .sidebar-header {
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex; align-items: center; justify-content: flex-start;
             padding: 1.25rem; border-bottom: 1px solid var(--border);
             height: 64px; flex-shrink: 0;
         }
@@ -55,16 +56,22 @@
         }
         .sidebar-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        /* Toggle Button */
+        /* Toggle Button — handle di tepi kanan sidebar, tengah vertikal */
         .sidebar-toggle {
-            width: 32px; height: 32px; border-radius: 6px;
+            position: absolute;
+            right: -16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px; height: 48px;
+            border-radius: 0 8px 8px 0;
             border: 1px solid var(--border);
-            background: var(--surface-hover); color: var(--text);
+            border-left: none;
+            background: var(--surface-hover); color: var(--muted);
             cursor: pointer; transition: all 0.15s ease;
             display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0;
+            z-index: 70;
         }
-        .sidebar-toggle:hover { background: #27272A; border-color: #52525b; }
+        .sidebar-toggle:hover { background: #27272A; color: var(--text); border-color: #52525b; }
         .sidebar-toggle .icon { width: 16px; height: 16px; }
         .sidebar-toggle .icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -167,10 +174,12 @@
             <div class="sidebar-logo">M</div>
             <span class="sidebar-title">Menfess Inspector</span>
         </div>
-        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu" title="Toggle Sidebar">
-            <span class="icon" id="toggleIcon"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
-        </button>
     </div>
+
+    <!-- Toggle button: positioned absolute to sidebar, centered vertically on right edge -->
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu" title="Toggle Sidebar">
+        <span class="icon" id="toggleIcon"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
+    </button>
 
     <nav class="sidebar-nav">
         <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Inspector">
