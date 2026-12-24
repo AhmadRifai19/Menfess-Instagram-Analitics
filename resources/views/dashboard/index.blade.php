@@ -15,6 +15,11 @@
     @media (max-width: 1024px) { .split { grid-template-columns: 1fr; } }
     .left-panel { position: sticky; top: 1.5rem; }
 
+    /* Panel & padding untuk konsistensi UI */
+    .panel { background: #111114; border: 1px solid #3f3f46; border-radius: 1rem; }
+    .panel-pad { padding: 1rem; }
+    .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .panel-title { font-size: 0.875rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
     .panel-title span { color: var(--muted); font-weight: 500; font-size: 0.8rem; }
 
@@ -128,7 +133,7 @@
                         </span>
                     </div>
                     <div style="margin-top: 12px; font-size: 0.8rem; color: var(--muted);">
-                        Dataset: <strong style="color: var(--text);">{{ $latest->dataset_name }}</strong>
+                        Dataset: <strong style="color: var(--text);" title="{{ $latest->dataset_name }}" class="truncate">{{ $latest->dataset_name }}</strong>
                         <br>{{ $latest->created_at->diffForHumans() }}
                     </div>
                 </div>
@@ -136,6 +141,7 @@
                 <!-- Pulse Bar -->
                 <div class="panel panel-pad">
                     <div class="panel-title">Sentiment Pulse <span>{{ number_format($totalSent) }} teks</span></div>
+                    <div style="font-size: 0.75rem; color: var(--muted); margin-bottom: 10px;">Total teks = {{ number_format($totalSent) }} pos + net + neg</div>
                     <div class="pulse-bar">
                         <div class="pulse-seg" style="width:{{ $posPct }}%; background: #34D399;"></div>
                         <div class="pulse-seg" style="width:{{ $neuPct }}%; background: #94A3B8;"></div>
@@ -151,7 +157,7 @@
                 <!-- Donut Chart -->
                 <div class="panel panel-pad">
                     <div class="panel-title">Distribusi <span class="muted">klik segmen untuk filter</span></div>
-                    <div class="donut-wrap">
+                    <div class="donut-wrap" style="height: 200px;">
                         <canvas id="sentimentDonut"></canvas>
                         <div class="donut-center">
                             <div class="num mono">{{ number_format($totalSent) }}</div>
