@@ -61,6 +61,39 @@
     .feed-title { font-size: 1rem; font-weight: 600; margin:0; }
     .feed-count { font-size: 0.75rem; color: var(--muted); }
     .feed-list { display: flex; flex-direction: column; gap: 12px; }
+    
+    /* Feed panel wrapper with clear scrollbar */
+    .feed-panel {
+        background: #111114;
+        border: 1px solid #3f3f46;
+        border-radius: 1rem;
+        padding: 1rem;
+    }
+    .feed-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .feed-scroll-container {
+        max-height: 70vh;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+    .feed-scroll-container::-webkit-scrollbar {
+        width: 8px;
+        background: transparent;
+    }
+    .feed-scroll-container::-webkit-scrollbar-thumb {
+        background: #3f3f46;
+        border-radius: 999px;
+    }
+    .feed-scroll-container::-webkit-scrollbar-thumb:hover {
+        background: #52525b;
+    }
+    .feed-scroll-container {
+        scrollbar-width: thin;
+        scrollbar-color: #3f3f46 transparent;
+    }
 
     .feed-card {
         background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -202,20 +235,24 @@
             </aside>
 
             <!-- RIGHT PANEL: Social Feed Stream -->
-            <main>
-                <div class="feed-header">
-                    <div>
-                        <h2 class="feed-title">Social Feed Stream</h2>
-                        <div class="feed-count"><span id="feedCount">0</span> item ditampilkan</div>
+            <main class="feed-panel">
+                <div class="feed-section">
+                    <div class="feed-header">
+                        <div>
+                            <h2 class="feed-title">Social Feed Stream</h2>
+                            <div class="feed-count"><span id="feedCount">0</span> item ditampilkan</div>
+                        </div>
+                        <a href="{{ route('dashboard.show', $latest) }}" class="btn btn-sm" style="color:#FDBA74; border-color:rgba(249,115,22,0.3); background:rgba(249,115,22,0.08);">Buka Inspector Lengkap →</a>
                     </div>
-                    <a href="{{ route('dashboard.show', $latest) }}" class="btn btn-sm" style="color:#FDBA74; border-color:rgba(249,115,22,0.3); background:rgba(249,115,22,0.08);">Buka Inspector Lengkap →</a>
-                </div>
-
-                <div id="feedList" class="feed-list"></div>
-                <div id="emptyState" class="empty-feed" style="display:none;">
-                    <h3>Tidak ada hasil</h3>
-                    <p>Filter atau pencarian tidak menemukan menfess yang cocok.</p>
-                    <button class="btn-reset" id="resetFilters">Reset Filter</button>
+                    
+                    <div class="feed-scroll-container">
+                        <div id="feedList" class="feed-list"></div>
+                        <div id="emptyState" class="empty-feed" style="display:none;">
+                            <h3>Tidak ada hasil</h3>
+                            <p>Filter atau pencarian tidak menemukan menfess yang cocok.</p>
+                            <button class="btn-reset" id="resetFilters">Reset Filter</button>
+                        </div>
+                    </div>
                 </div>
             </main>
         </div>
