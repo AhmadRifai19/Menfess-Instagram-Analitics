@@ -76,12 +76,13 @@
 
         /* Toggle button */
         .sidebar-toggle {
-            position: fixed; top: 1rem; left: 1rem; z-index: 70;
+            position: fixed; top: 1rem; left: calc(var(--sidebar-collapsed-w) + 0.5rem); z-index: 70;
             display: flex; align-items: center; justify-content: center;
             width: 36px; height: 36px; border-radius: 8px;
             border: 1px solid var(--border);
             background: var(--surface); color: var(--text);
             cursor: pointer; transition: all 0.15s ease;
+            box-shadow: 0 0 0 1px var(--border), 0 0 0 4px rgba(249,115,22,0.1);
         }
         .sidebar-toggle:hover { background: var(--surface-hover); border-color: #3f3f46; }
         .sidebar-toggle .icon { width: 18px; height: 18px; }
@@ -125,8 +126,9 @@
         .form-label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text); }
         .form-input { width: 100%; padding: 0.625rem 0.875rem; border-radius: 0.5rem; border: 1px solid var(--border); background: #0f0f12; color: var(--text); font-family: inherit; font-size: 0.875rem; }
         .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; background: var(--surface-hover); color: var(--text); transition: all 0.15s ease; }
-        .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-    </style>
+        body.sidebar-collapsed .sidebar-toggle {
+            left: calc(var(--sidebar-w) + 0.5rem);
+        }
     @stack('styles')
 </head>
 <body>
