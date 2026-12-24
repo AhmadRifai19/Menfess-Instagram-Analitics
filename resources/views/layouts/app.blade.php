@@ -44,9 +44,9 @@
 
         /* Sidebar Header */
         .sidebar-header {
-            display: flex; align-items: center; justify-content: flex-start;
+            display: flex; align-items: center; justify-content: space-between;
             padding: 1.25rem; border-bottom: 1px solid var(--border);
-            height: 64px; flex-shrink: 0;
+            height: 64px; flex-shrink: 0; gap: 0.5rem;
         }
         .sidebar-brand { display: flex; align-items: center; gap: 0.75rem; overflow: hidden; }
         .sidebar-logo {
@@ -56,19 +56,15 @@
         }
         .sidebar-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        /* Toggle Button — handle di tepi kanan sidebar, posisi atas */
+        /* Toggle Button — di dalam header, kanan */
         .sidebar-toggle {
-            position: absolute;
-            right: -16px;
-            top: 80px;
-            width: 32px; height: 48px;
-            border-radius: 0 8px 8px 0;
+            width: 32px; height: 32px;
+            border-radius: 6px;
             border: 1px solid var(--border);
-            border-left: none;
             background: var(--surface-hover); color: var(--muted);
             cursor: pointer; transition: all 0.15s ease;
             display: flex; align-items: center; justify-content: center;
-            z-index: 70;
+            flex-shrink: 0;
         }
         .sidebar-toggle:hover { background: #27272A; color: var(--text); border-color: #52525b; }
         .sidebar-toggle .icon { width: 16px; height: 16px; }
@@ -173,12 +169,10 @@
             <div class="sidebar-logo">M</div>
             <span class="sidebar-title">Menfess Inspector</span>
         </div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu" title="Toggle Sidebar">
+            <span class="icon" id="toggleIcon"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
+        </button>
     </div>
-
-    <!-- Toggle button: positioned absolute to sidebar, centered vertically on right edge -->
-    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu" title="Toggle Sidebar">
-        <span class="icon" id="toggleIcon"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
-    </button>
 
     <nav class="sidebar-nav">
         <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Inspector">
