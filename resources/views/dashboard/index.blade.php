@@ -302,9 +302,9 @@
 const ALL_TEXTS = @json($allTextsJson);
 
 const SENTIMENT_COLORS = {
-    positive: '{{ $pos }}',
-    neutral: '{{ $neu }}',
-    negative: '{{ $neg }}',
+    positive: '#34D399',
+    neutral: '#CBD5E1',
+    negative: '#FB7185',
 };
 
 // Simple highlight function
@@ -398,8 +398,8 @@ const sentValues = [
 ];
 new Chart(donutCtx, {
     type: 'doughnut',
-    data: { labels: ['Positif','Netral','Negatif'], datasets: [{ data: sentValues, backgroundColor: ['{{ $pos }}','{{ $neu }}','{{ $neg }}'], borderWidth: 0, hoverOffset: 4 }] },
-    options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: '{{ $muted }}', font: { size: 12 } } } } }
+    data: { labels: ['Positif','Netral','Negatif'], datasets: [{ data: sentValues, backgroundColor: ['#34D399','#CBD5E1','#FB7185'], borderWidth: 0, hoverOffset: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: '#A1A1AA', font: { size: 12 } } } } }
 });
 
 // Trend chart
@@ -409,12 +409,12 @@ new Chart(trendCtx, {
     data: {
         labels: @json($latestTrend ? collect($latestTrend)->pluck('date') : []),
         datasets: [
-            { label: 'Positif', data: @json($latestTrend ? collect($latestTrend)->pluck('positive') : []), borderColor: '{{ $pos }}', backgroundColor: 'rgba(52,211,153,0.1)', fill: true, tension: 0.3, pointRadius: 2 },
-            { label: 'Netral', data: @json($latestTrend ? collect($latestTrend)->pluck('neutral') : []), borderColor: '{{ $neu }}', backgroundColor: 'rgba(148,163,184,0.1)', fill: true, tension: 0.3, pointRadius: 2 },
-            { label: 'Negatif', data: @json($latestTrend ? collect($latestTrend)->pluck('negative') : []), borderColor: '{{ $neg }}', backgroundColor: 'rgba(244,63,94,0.1)', fill: true, tension: 0.3, pointRadius: 2 }
+            { label: 'Positif', data: @json($latestTrend ? collect($latestTrend)->pluck('positive') : []), borderColor: '#34D399', backgroundColor: 'rgba(52,211,153,0.1)', fill: true, tension: 0.3, pointRadius: 2 },
+            { label: 'Netral', data: @json($latestTrend ? collect($latestTrend)->pluck('neutral') : []), borderColor: '#CBD5E1', backgroundColor: 'rgba(148,163,184,0.1)', fill: true, tension: 0.3, pointRadius: 2 },
+            { label: 'Negatif', data: @json($latestTrend ? collect($latestTrend)->pluck('negative') : []), borderColor: '#FB7185', backgroundColor: 'rgba(244,63,94,0.1)', fill: true, tension: 0.3, pointRadius: 2 }
         ]
     },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: '{{ $muted }}', font: { size: 11 } } } }, scales: { x: { ticks: { color: '{{ $muted }}', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { beginAtZero: true, ticks: { color: '{{ $muted }}', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } } } }
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: '#A1A1AA', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { beginAtZero: true, ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } } } }
 });
 
 // Keywords chart
@@ -422,7 +422,7 @@ const kwCtx = document.getElementById('chartKeywords').getContext('2d');
 new Chart(kwCtx, {
     type: 'bar',
     data: { labels: @json($latestKeywords->take(15)->pluck('word')), datasets: [{ label: 'Frekuensi', data: @json($latestKeywords->take(15)->pluck('count')), backgroundColor: '#F97316', borderRadius: 6 }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: '{{ $muted }}', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { ticks: { color: '{{ $muted }}', font: { size: 11, family: 'JetBrains Mono' } }, grid: { display: false } } } }
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { ticks: { color: '#A1A1AA', font: { size: 11, family: 'JetBrains Mono' } }, grid: { display: false } } } }
 });
 
 // Filters
