@@ -21,49 +21,55 @@
             --neu: #CBD5E1;
             --neg: #FB7185;
             --negation: #FBBF24;
+            --sidebar-w: 250px;
         }
         * { box-sizing: border-box; }
-        body { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+        body { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
         .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
         a { color: inherit; text-decoration: none; }
 
-        /* Navbar */
-        .navbar {
-            position: sticky; top: 0; z-index: 50;
-            background: rgba(9,9,11,0.9); backdrop-filter: blur(12px);
+        /* Sidebar */
+        .sidebar {
+            position: fixed; inset: 0 0 0 auto;
+            width: var(--sidebar-w);
+            z-index: 60;
+            background: rgba(17,17,20,0.95);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            backdrop-filter: blur(12px);
+        }
+        .sidebar-brand {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 1.25rem;
             border-bottom: 1px solid var(--border);
         }
-        .navbar-inner {
-            max-width: 1400px; margin: 0 auto; padding: 0.75rem 1.25rem;
-            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        .sidebar-logo {
+            width: 32px; height: 32px; border-radius: 10px;
+            background: var(--brand); display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
         }
-        .navbar-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1rem; }
-        .navbar-logo { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 16px; }
-        .navbar-nav { display: flex; align-items: center; gap: 0.25rem; }
-        .nav-link {
-            padding: 0.45rem 0.85rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500;
-            color: var(--muted); transition: all 0.15s ease;
-        }
-        .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
-        .nav-link.active { color: var(--text); background: rgba(255,255,255,0.08); }
+        .sidebar-brand span { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 1rem 0; }
+        .nav-item { display: block; padding: 0.625rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); transition: all 0.15s ease; border-left: 3px solid transparent; }
+        .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+        .nav-item.active { color: var(--text); background: rgba(255,255,255,0.08); border-left-color: var(--brand); }
+        .nav-item .icon { width: 20px; height: 20px; flex-shrink: 0; }
+        .nav-item .icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .nav-item.active .icon svg { stroke: var(--brand); }
+
+        .sidebar-footer { padding: 1rem 1.25rem; border-top: 1px solid var(--border); }
         .engine-status {
             display: inline-flex; align-items: center; gap: 0.4rem;
-            padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+            width: 100%; justify-content: center;
+            padding: 0.5rem 0.75rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;
             background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #6EE7B7;
+            margin-bottom: 0.75rem;
         }
         .engine-dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; box-shadow: 0 0 6px #34D399; }
-        .btn {
-            display: inline-flex; align-items: center; gap: 0.4rem;
-            padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border);
-            font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit;
-            background: var(--surface-hover); color: var(--text); transition: all 0.15s ease;
-        }
-        .btn:hover { background: #27272A; }
-        .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-        .btn-primary:hover { background: #ea6c0a; }
-        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
 
-        .container { max-width: 1400px; margin: 0 auto; padding: 1.25rem; }
+        /* Main content area - shifted right by sidebar width */
+        .app-body { margin-left: var(--sidebar-w); min-height: 100vh; }
+        .container { max-width: none; margin: 0 auto; padding: 1.5rem 2rem; width: 100%; }
         .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
         .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
         .page-header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
@@ -119,45 +125,73 @@
         .form-input:focus { outline: none; border-color: #52525b; }
         .form-input::placeholder { color: #52525b; }
 
-        @media (max-width: 768px) {
-            .navbar-inner { flex-wrap: wrap; }
-            .navbar-nav { order: 3; width: 100%; overflow-x: auto; padding-top: 0.5rem; }
+        /* Upload button in sidebar */
+        .btn-upload-sidebar {
+            width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.625rem 1rem; border-radius: 0.625rem; border: 1px solid var(--brand);
+            background: var(--brand); color: #fff; font-size: 0.875rem; font-weight: 600;
+            cursor: pointer; transition: all 0.15s ease;
+        }
+        .btn-upload-sidebar:hover { background: #ea6c0a; }
+        .btn-upload-sidebar .icon svg { stroke: #fff; }
+
+        /* Page header actions */
+        .page-actions { display: flex; align-items: center; gap: 0.75rem; }
+        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; background: var(--surface-hover); color: var(--text); transition: all 0.15s ease; }
+        .btn:hover { background: #27272A; }
+        .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .btn-primary:hover { background: #ea6c0a; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.25s ease; }
+            .sidebar.open { transform: translateX(0); }
+            .app-body { margin-left: 0; }
         }
     </style>
     @stack('styles')
 </head>
 <body>
 
-<nav class="navbar">
-    <div class="navbar-inner">
-        <a href="{{ route('dashboard') }}" class="navbar-brand">
-            <div class="navbar-logo">M</div>
-            <span>Menfess Inspector</span>
-        </a>
-
-        <div class="navbar-nav">
-            <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">Inspector</a>
-            <a href="{{ route('history.index') }}" class="nav-link {{ request()->routeIs('history.*') ? 'active' : '' }}">Riwayat</a>
-            <a href="{{ route('lexicon.index') }}" class="nav-link {{ request()->routeIs('lexicon.*') ? 'active' : '' }}">Kamus</a>
-            <a href="{{ route('benchmark.index') }}" class="nav-link {{ request()->routeIs('benchmark.*') ? 'active' : '' }}">Benchmark</a>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:0.75rem;">
-            <span class="engine-status"><span class="engine-dot"></span> Rust Ready</span>
-            <button class="btn btn-primary btn-sm" id="openUploadModal">+ Upload JSON</button>
-        </div>
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="sidebar-logo">M</div>
+        <span>Menfess Inspector</span>
     </div>
-</nav>
 
-@if(!str_starts_with(request()->getRequestUri(), '/dashboard') && !str_starts_with(request()->getRequestUri(), '/analyses'))
-<div class="container">
-@endif
+    <nav class="sidebar-nav">
+        <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3z"/><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-4h7v4zm0-6H7V7h7v6z"/></svg></span>
+            Inspector
+        </a>
+        <a href="{{ route('history.index') }}" class="nav-item {{ request()->routeIs('history.*') ? 'active' : '' }}">
+            <span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+            Riwayat
+        </a>
+        <a href="{{ route('lexicon.index') }}" class="nav-item {{ request()->routeIs('lexicon.*') ? 'active' : '' }}">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6l4 4v4a4 4 0 0 1-4 4H2a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h12"/></svg></span>
+            Kamus
+        </a>
+        <a href="{{ route('benchmark.index') }}" class="nav-item {{ request()->routeIs('benchmark.*') ? 'active' : '' }}">
+            <span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 18 15 12"/></svg></span>
+            Benchmark
+        </a>
+    </nav>
 
-@yield('content')
+    <div class="sidebar-footer">
+        <div class="engine-status"><span class="engine-dot"></span> Rust Ready</div>
+        <button class="btn-upload-sidebar" id="openUploadModal">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+            + Upload JSON
+        </button>
+    </div>
+</aside>
 
-@if(!str_starts_with(request()->getRequestUri(), '/dashboard') && !str_starts_with(request()->getRequestUri(), '/analyses'))
+<div class="app-body">
+    <div class="container">
+        @yield('content')
+    </div>
 </div>
-@endif
 
 <!-- Global Upload Modal -->
 <div class="modal-overlay" id="uploadModal">

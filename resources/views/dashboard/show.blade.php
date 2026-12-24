@@ -5,7 +5,7 @@
 @push('styles')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
     :root {
         --bg: #09090B;
@@ -26,49 +26,20 @@
         --negation: #FBBF24;
     }
     * { box-sizing: border-box; }
-    body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', Inter, sans-serif; margin: 0; }
+    body { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
     .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-    a { color: inherit; }
+    a { color: inherit; text-decoration: none; }
 
-    /* Top bar */
-    .topbar {
-        position: sticky; top: 0; z-index: 50;
-        background: rgba(9,9,11,0.9); backdrop-filter: blur(10px);
-        border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-        max-width: 1400px; margin: 0 auto; padding: 14px 20px;
-        display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    }
-    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
-    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .telemetry-pill {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 8px 14px; border-radius: 999px;
-        background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.3);
-        color: #FDBA74; font-size: 12px;
-    }
-    .telemetry-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px var(--brand); }
-    .btn-upload {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border);
-        background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
-        text-decoration: none; transition: all .15s ease;
-    }
-    .btn-upload:hover { background: var(--surface-hover); border-color: #3f3f46; }
-    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .btn-primary:hover { background: #ea6c0a; }
+    /* Page Header */
+    .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+    .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+    .page-header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
 
-    /* Layout */
-    .page { max-width: 1400px; margin: 0 auto; padding: 20px; }
-    .split { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
-    @media (max-width: 1024px) { .split { grid-template-columns: 1fr; } .left-panel { position: static !important; } }
-    .left-panel { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 16px; }
-    .panel {
-        background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-        padding: 18px;
-    }
-    .panel-title { font-size: 13px; font-weight: 600; color: #E4E4E7; margin: 0 0 14px; display:flex; justify-content:space-between; align-items:center; }
+    .page-actions { display: flex; align-items: center; gap: 1rem; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; }
+    .panel-pad { padding: 1.25rem; }
+    .panel-title { font-size: 1rem; font-weight: 600; color: #E4E4E7; margin: 0 0 14px; display:flex; justify-content:space-between; align-items:center; }
     .panel-title span { color: var(--muted); font-weight: 500; font-size: 12px; }
 
     /* Pulse bar */
@@ -147,7 +118,7 @@
         padding: 0 3px; border-radius: 4px;
     }
     mark.hl-negation {
-        background: transparent; color: var(--negation);
+        background: transparent; color: #FBBF24;
         border-bottom: 1px dashed rgba(251, 191, 36, 0.7);
         padding: 0 2px;
     }
@@ -170,107 +141,99 @@
 @endpush
 
 @section('content')
-<div class="container-page" style="max-width:1400px;margin:0 auto;padding:24px 20px 48px;">
-<div class="feed-header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+<div class="page-header">
     <div>
-        <h1 style="font-size:1.25rem;font-weight:700;margin:0;">Menfess Inspector</h1>
+        <h1>Menfess Inspector</h1>
         <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;">{{ $analysis->dataset_name }} • {{ $analysis->created_at->format('d M Y, H:i') }}</div>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.25);">
-            <span style="width:6px;height:6px;border-radius:50%;background:#F97316;box-shadow:0 0 6px #F97316;"></span>
-            <span class="mono" style="font-size:0.75rem;color:#FDBA74;">⚡ {{ number_format($summary['total_posts'] ?? 0) }} posts • {{ $executionTimeMs }} ms</span>
-        </div>
+    <div class="page-actions">
         <a href="{{ route('dashboard') }}" class="btn" style="color:var(--muted);font-size:0.8rem;">← Kembali</a>
     </div>
 </div>
-</div>
 
-<div class="page">
-    <div class="split">
-        <!-- LEFT: Overview & Controls -->
-        <aside class="left-panel">
-            <div class="panel">
-                <div class="panel-title">Sentiment Pulse <span>{{ number_format(($sentiment['positive'] ?? 0) + ($sentiment['neutral'] ?? 0) + ($sentiment['negative'] ?? 0)) }} teks</span></div>
-                @php
-                    $total = max(1, ($sentiment['positive'] ?? 0) + ($sentiment['neutral'] ?? 0) + ($sentiment['negative'] ?? 0));
-                    $posPct = (($sentiment['positive'] ?? 0) / $total) * 100;
-                    $neuPct = (($sentiment['neutral'] ?? 0) / $total) * 100;
-                    $negPct = (($sentiment['negative'] ?? 0) / $total) * 100;
-                @endphp
-                <div class="pulse-bar">
-                    <div class="pulse-seg" style="width: {{ $posPct }}%; background: #34D399;"></div>
-                    <div class="pulse-seg" style="width: {{ $neuPct }}%; background: #94A3B8;"></div>
-                    <div class="pulse-seg" style="width: {{ $negPct }}%; background: #FB7185;"></div>
-                </div>
-                <div class="pulse-legend">
-                    <span><i style="background:#34D399"></i>Positif {{ number_format($sentiment['positive'] ?? 0) }}</span>
-                    <span><i style="background:#94A3B8"></i>Netral {{ number_format($sentiment['neutral'] ?? 0) }}</span>
-                    <span><i style="background:#FB7185"></i>Negatif {{ number_format($sentiment['negative'] ?? 0) }}</span>
+<div class="split">
+    <!-- LEFT: Overview & Controls -->
+    <aside class="left-panel">
+        <div class="panel">
+            <div class="panel-title">Sentiment Pulse <span>{{ number_format(($sentiment['positive'] ?? 0) + ($sentiment['neutral'] ?? 0) + ($sentiment['negative'] ?? 0)) }} teks</span></div>
+            @php
+                $total = max(1, ($sentiment['positive'] ?? 0) + ($sentiment['neutral'] ?? 0) + ($sentiment['negative'] ?? 0));
+                $posPct = (($sentiment['positive'] ?? 0) / $total) * 100;
+                $neuPct = (($sentiment['neutral'] ?? 0) / $total) * 100;
+                $negPct = (($sentiment['negative'] ?? 0) / $total) * 100;
+            @endphp
+            <div class="pulse-bar">
+                <div class="pulse-seg" style="width: {{ $posPct }}%; background: #34D399;"></div>
+                <div class="pulse-seg" style="width: {{ $neuPct }}%; background: #94A3B8;"></div>
+                <div class="pulse-seg" style="width: {{ $negPct }}%; background: #FB7185;"></div>
+            </div>
+            <div class="pulse-legend">
+                <span><i style="background:#34D399"></i>Positif {{ number_format($sentiment['positive'] ?? 0) }}</span>
+                <span><i style="background:#94A3B8"></i>Netral {{ number_format($sentiment['neutral'] ?? 0) }}</span>
+                <span><i style="background:#FB7185"></i>Negatif {{ number_format($sentiment['negative'] ?? 0) }}</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">Distribusi Sentimen <span class="muted">klik segmen untuk filter</span></div>
+            <div class="donut-wrap">
+                <canvas id="sentimentDonut"></canvas>
+                <div class="donut-center">
+                    <div class="num mono" id="donutTotal">{{ number_format($total) }}</div>
+                    <div class="lbl">Total</div>
                 </div>
             </div>
+        </div>
 
-            <div class="panel">
-                <div class="panel-title">Distribusi Sentimen <span class="muted">klik untuk filter</span></div>
-                <div class="donut-wrap">
-                    <canvas id="sentimentDonut"></canvas>
-                    <div class="donut-center">
-                        <div class="num mono" id="donutTotal">{{ number_format($total) }}</div>
-                        <div class="lbl">Total</div>
-                    </div>
-                </div>
+        <div class="panel">
+            <div class="panel-title">Filter & Pencarian</div>
+            <div class="chips" id="filterChips">
+                <button class="chip active" data-filter="all">Semua</button>
+                <button class="chip pos" data-filter="positive">Positif</button>
+                <button class="chip neu" data-filter="neutral">Netral</button>
+                <button class="chip neg" data-filter="negative">Negatif</button>
             </div>
+            <div class="controls-row">
+                <input type="text" id="searchInput" class="search-input" placeholder="Cari kata kunci..." />
+                <select id="sortSelect" class="sort-select">
+                    <option value="newest">Terbaru</option>
+                    <option value="score_desc">Skor Tertinggi</option>
+                    <option value="score_asc">Skor Terendah</option>
+                </select>
+            </div>
+        </div>
 
-            <div class="panel">
-                <div class="panel-title">Filter & Pencarian</div>
-                <div class="chips" id="filterChips">
-                    <button class="chip active" data-filter="all">Semua</button>
-                    <button class="chip pos" data-filter="positive">Positif</button>
-                    <button class="chip neu" data-filter="neutral">Netral</button>
-                    <button class="chip neg" data-filter="negative">Negatif</button>
-                </div>
-                <div class="controls-row">
-                    <input type="text" id="searchInput" class="search-input" placeholder="Cari kata kunci..." />
-                    <select id="sortSelect" class="sort-select">
-                        <option value="newest">Terbaru</option>
-                        <option value="score_desc">Skor Tertinggi</option>
-                        <option value="score_asc">Skor Terendah</option>
-                    </select>
-                </div>
+        <div class="panel">
+            <div class="panel-title">Top Keywords <span>pada caption</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                @forelse($topKeywords->take(12) as $kw)
+                    <span style="padding:6px 10px; border-radius:999px; background:#18181B; border:1px solid #27272A; font-size:12px; color:#D4D4D8;">
+                        {{ $kw['word'] }} <span class="mono" style="color:#71717A;">{{ $kw['count'] }}</span>
+                    </span>
+                @empty
+                    <span class="muted" style="font-size:13px;">Tidak ada keyword.</span>
+                @endforelse
             </div>
+        </div>
+    </aside>
 
-            <div class="panel">
-                <div class="panel-title">Top Keywords <span>pada caption</span></div>
-                <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                    @forelse($topKeywords->take(12) as $kw)
-                        <span style="padding:6px 10px; border-radius:999px; background:#18181B; border:1px solid #27272A; font-size:12px; color:#D4D4D8;">
-                            {{ $kw['word'] }} <span class="mono" style="color:#71717A;">{{ $kw['count'] }}</span>
-                        </span>
-                    @empty
-                        <span class="muted" style="font-size:13px;">Tidak ada keyword.</span>
-                    @endforelse
-                </div>
+    <!-- RIGHT: Feed -->
+    <main>
+        <div class="feed-header">
+            <div>
+                <h2 class="feed-title">Social Feed Stream</h2>
+                <div class="feed-count"><span id="feedCount">0</span> item ditampilkan</div>
             </div>
-        </aside>
+            <div class="muted" style="font-size:12px;">Highlight: <mark class="hl-pos">positif</mark> <mark class="hl-neg">negatif</mark> <mark class="hl-negation">negasi</mark></div>
+        </div>
 
-        <!-- RIGHT: Feed -->
-        <main>
-            <div class="feed-header">
-                <div>
-                    <h2 class="feed-title">Social Feed Stream</h2>
-                    <div class="feed-count"><span id="feedCount">0</span> item ditampilkan</div>
-                </div>
-                <div class="muted" style="font-size:12px;">Highlight: <mark class="hl-pos">positif</mark> <mark class="hl-neg">negatif</mark> <mark class="hl-negation">negasi</mark></div>
-            </div>
-
-            <div id="feedList" class="feed-list"></div>
-            <div id="emptyState" class="empty-feed" style="display:none;">
-                <h3>Tidak ada hasil</h3>
-                <p>Filter atau pencarian tidak menemukan menfess yang cocok.</p>
-                <button class="btn-reset" id="resetFilters">Reset Filter</button>
-            </div>
-        </main>
-    </div>
+        <div id="feedList" class="feed-list"></div>
+        <div id="emptyState" class="empty-feed" style="display:none;">
+            <h3>Tidak ada hasil</h3>
+            <p>Filter atau pencarian tidak menemukan menfess yang cocok.</p>
+            <button class="btn-reset" id="resetFilters">Reset Filter</button>
+        </div>
+    </main>
 </div>
 
 @push('scripts')
@@ -284,8 +247,8 @@ const SENTIMENT_COLORS = {
 };
 
 // Simple lexicon for highlighting (matches Rust engine concepts, not identical)
-const POS_WORDS = ['bagus','keren','mantap','senang','suka','cinta','love','hebat','gila','oke','oke','yakin','jujur','berani','sehat','cantik','ganteng','menarik','baik','baik','indah','syukur','berkah','untung','sempurna','luar biasa','suka','cinta','happy','best','favorite','favorit','pintar','pandai','juara','champion','kaget','bangga','bangga','makan','minum','jajan','travel','wisata','libur','pulang','kangen','rindu','gemes','gemoy','gemes','gemes'];
-const NEG_WORDS = ['jelek','buruk','parah','gila','ampas','ngaco','bodoh','payah','busuk','racun','racun','nyesal','kecewa','kecewa','sedih','marah','marah','marah','muak','muak','muak','muak','muak','muak','muak','muak','muak'];
+const POS_WORDS = ['bagus','keren','mantap','senang','suka','cinta','love','hebat','gila','oke','oke','yakin','jujur','berani','sehat','cantik','ganteng','menarik','baik','baik','indah','syukur','berkah','untung','sempurna','luar biasa','suka','cinta','happy','best','favorite','favorit','pintar','pandai','juara','champion','kaget','bangga','bangga','makan','minum','jajan','travel','wisata','libur','pulang','kangen','rindu','gemes','gemoy','gemes'];
+const NEG_WORDS = ['jelek','buruk','parah','gila','ampas','ngaco','bodoh','payah','busuk','racun','racun','nyesal','kecewa','kecewa','sedih','marah','marah','muak','muak','muak','muak','muak','muak','muak','muak','muak'];
 const NEGATION_WORDS = ['tidak','tidak','gk','gk','ga','ga','nggak','nggak','bukan','bukan','jangan','jangan','jangan','jangan','nggak','nggak','nggak','nggak'];
 
 let activeFilter = 'all';
@@ -446,5 +409,4 @@ document.getElementById('resetFilters').addEventListener('click', () => {
 renderFeed();
 </script>
 @endpush
-
 @endsection

@@ -11,11 +11,9 @@
         --neg-bg: rgba(244,63,94,0.16);
         --neg-border: rgba(244,63,94,0.35);
     }
-    .container-page { max-width: 1400px; margin: 0 auto; padding: 24px 20px 48px; }
     .split { display:grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
     @media (max-width: 1024px) { .split { grid-template-columns: 1fr; } }
-    .left-panel { position: sticky; top: 72px; }
-    @media (max-width: 1024px) { .left-panel { position: static; } }
+    .left-panel { position: sticky; top: 1.5rem; }
 
     .panel-title { font-size: 0.875rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
     .panel-title span { color: var(--muted); font-weight: 500; font-size: 0.8rem; }
@@ -94,13 +92,12 @@
 @endpush
 
 @section('content')
-<div class="container-page">
     @if($analyses->isEmpty())
         <div class="panel panel-pad">
             <div class="empty">
                 <div class="icon">📊</div>
                 <h3>Belum Ada Analisis</h3>
-                <p>Klik tombol <strong>+ Upload JSON</strong> di navbar untuk memulai analisis sentimen pertama Anda.</p>
+                <p>Klik tombol <strong>+ Upload JSON</strong> di sidebar untuk memulai analisis sentimen pertama Anda.</p>
             </div>
         </div>
     @else
@@ -216,7 +213,6 @@
             </main>
         </div>
     @endif
-</div>
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -276,7 +272,7 @@ function renderFeed() {
     feed.innerHTML = '';
     items.slice(0,150).forEach(t => {
         const cls = t.sentiment==='positive'?'pos':(t.sentiment==='negative'?'neg':'neu');
-        const sign = t.score>0?'+':'';
+        const sign = t.score>0?'+':';
         const card = document.createElement('div');
         card.className = 'feed-card';
         card.innerHTML = `
