@@ -38,45 +38,24 @@
             border-right: 1px solid var(--border);
             display: flex; flex-direction: column;
             backdrop-filter: blur(12px);
-            transition: width 0.25s ease, transform 0.25s ease;
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
-
-        /* Collapsed state (desktop) */
-        body.sidebar-collapsed .sidebar {
-            width: var(--sidebar-collapsed-w);
-        }
+        body.sidebar-collapsed .sidebar { width: var(--sidebar-collapsed-w); }
         body.sidebar-collapsed .sidebar .sidebar-brand span,
         body.sidebar-collapsed .sidebar .nav-text,
         body.sidebar-collapsed .sidebar .sidebar-footer-text,
-        body.sidebar-collapsed .sidebar .sidebar-footer .engine-status {
-            display: none !important;
-        }
-        body.sidebar-collapsed .sidebar .sidebar-brand {
-            justify-content: center;
-            padding: 1.25rem 0.5rem;
-        }
-        body.sidebar-collapsed .sidebar .nav-item {
-            justify-content: center;
-            padding: 0.75rem 0;
-        }
-        body.sidebar-collapsed .sidebar .sidebar-footer {
-            padding: 1rem 0.5rem;
-            align-items: center;
-        }
+        body.sidebar-collapsed .sidebar .sidebar-footer .engine-status { display: none !important; }
+        body.sidebar-collapsed .sidebar .sidebar-brand { justify-content: center; padding: 1.25rem 0.5rem; }
+        body.sidebar-collapsed .sidebar .nav-item { justify-content: center; padding: 0.75rem 0; }
+        body.sidebar-collapsed .sidebar .sidebar-footer { padding: 1rem 0.5rem; align-items: center; }
 
-        /* Main content offset */
-        .app-body {
-            margin-left: var(--sidebar-w);
-            transition: margin-left 0.25s ease;
-            min-height: 100vh;
-        }
-        body.sidebar-collapsed .app-body {
-            margin-left: var(--sidebar-collapsed-w) !important;
-        }
+        /* Main content area */
+        .app-body { margin-left: var(--sidebar-w); transition: margin-left 0.25s ease; min-height: 100vh; }
+        body.sidebar-collapsed .app-body { margin-left: var(--sidebar-collapsed-w) !important; }
 
-        /* Toggle button */
+        /* Toggle button — always at the right edge of the current sidebar width */
         .sidebar-toggle {
-            position: fixed; top: 1rem; left: calc(var(--sidebar-collapsed-w) + 0.5rem); z-index: 70;
+            position: fixed; top: 1rem; left: calc(var(--sidebar-w) + 0.5rem); z-index: 70;
             display: flex; align-items: center; justify-content: center;
             width: 36px; height: 36px; border-radius: 8px;
             border: 1px solid var(--border);
@@ -86,6 +65,7 @@
         }
         .sidebar-toggle:hover { background: var(--surface-hover); border-color: #3f3f46; }
         .sidebar-toggle .icon { width: 18px; height: 18px; }
+        body.sidebar-collapsed .sidebar-toggle { left: calc(var(--sidebar-collapsed-w) + 0.5rem); }
 
         /* Mobile adjustments */
         @media (max-width: 1024px) {
@@ -125,10 +105,17 @@
         .dropzone:hover, .dropzone.dragover { border-color: var(--brand); color: var(--text); background: rgba(249,115,22,0.04); }
         .form-label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text); }
         .form-input { width: 100%; padding: 0.625rem 0.875rem; border-radius: 0.5rem; border: 1px solid var(--border); background: #0f0f12; color: var(--text); font-family: inherit; font-size: 0.875rem; }
-        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; background: var(--surface-hover); color: var(--text); transition: all 0.15s ease; }
-        body.sidebar-collapsed .sidebar-toggle {
-            left: calc(var(--sidebar-w) + 0.5rem);
+        .form-input:focus { outline: none; border-color: #52525b; }
+        .form-input::placeholder { color: #52525b; }
+        .btn { display: inline-flex; align-items: gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; background: var(--surface-hover); color: var(--text); transition: all 0.15s ease; }
+        .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .btn-primary:hover { background: #ea6c0a; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+        @media (max-width: 1024px) {
+            .sidebar-brand span, .nav-text, .sidebar-footer-text, .sidebar-footer .engine-status { display: none; }
         }
+    </style>
     @stack('styles')
 </head>
 <body>
