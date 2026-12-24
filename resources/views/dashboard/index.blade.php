@@ -110,6 +110,16 @@
     .feed-badge.neu { color: var(--neu); background: var(--neu-bg); border: 1px solid rgba(148,163,184,0.25); }
     .feed-badge.neg { color: var(--neg); background: var(--neg-bg); border: 1px solid var(--neg-border); }
     .feed-badge .score { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .topic-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 10px; border-radius: 999px;
+        font-size: 0.7rem; font-weight: 700;
+        background: #18181B; border: 1px solid var(--border); color: var(--muted);
+    }
+    .topic-badge[data-topic="fasilitas"] { color: #FBBF24; border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.08); }
+    .topic-badge[data-topic="akademik"] { color: #34D399; border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.08); }
+    .topic-badge[data-topic="curhat"] { color: #FB7185; border-color: rgba(251,113,133,0.3); background: rgba(251,113,133,0.08); }
+    .topic-badge[data-topic="info"] { color: #F97316; border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.08); }
     .feed-body { font-size: 0.875rem; line-height: 1.75; color: #E4E4E7; white-space: pre-wrap; word-wrap: break-word; }
     .feed-footer { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #27272A; font-size: 0.7rem; color: #71717A; }
 
@@ -330,7 +340,10 @@ function renderFeed() {
         card.innerHTML = `
             <div class="feed-meta">
                 <span class="feed-time">${formatRelativeTime(t.timestamp)}</span>
-                <span class="feed-badge ${cls}"><span>●</span> ${t.sentiment.charAt(0).toUpperCase()+t.sentiment.slice(1)} <span class="score">${sign}${t.score}</span></span>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    ${t.topic ? `<span class="topic-badge" data-topic="${t.topic}">${t.topic.charAt(0).toUpperCase()+t.topic.slice(1)}</span>` : ''}
+                    <span class="feed-badge ${cls}"><span>●</span> ${t.sentiment.charAt(0).toUpperCase()+t.sentiment.slice(1)} <span class="score">${sign}${t.score}</span></span>
+                </div>
             </div>
             <div class="feed-body">${highlightText(t.text)}</div>
             ${t.likes?`<div class="feed-footer">❤️ ${t.likes} likes ${t.is_comment?'• komentar':''}</div>`:''}

@@ -78,6 +78,7 @@ pub struct TextItem {
     pub text: String,
     pub score: i32,
     pub sentiment: String,
+    pub topic: String,
     pub timestamp: Option<String>,
     pub likes: u64,
     pub is_comment: bool,

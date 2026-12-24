@@ -176,6 +176,40 @@ struct ParsedRecord {
     is_comment: bool,
 }
 
+fn detect_topic(words: &[&str]) -> &'static str {
+    let fasilitas = [
+        "kantin", "parkiran", "wifi", "ac", "toilet", "lab", "pelayanan",
+        "gedung", "perpus", "mushola", "panas", "kotor", "rusak", "antri",
+    ];
+    let akademik = [
+        "tugas", "dosen", "ujian", "uts", "uas", "ukt", "krs", "jadwal",
+        "kuliah", "nilai", "skripsi", "seminar", "event", "panitia", "ukm",
+    ];
+    let curhat = [
+        "pacar", "gebetan", "temen", "sahabat", "putus", "rindu", "kangen",
+        "capek", "sedih", "baper", "php", "ghosting", "toxic", "crush", "pdkt",
+    ];
+    let info = [
+        "info", "tanya", "loker", "dijual", "jual", "beli", "hilang",
+        "ketemu", "rekomendasi", "rekom", "kos", "kontrakan", "harga", "alamat",
+    ];
+
+    let mut counts = [
+        ("fasilitas", words.iter().filter(|w| fasilitas.contains(w)).count()),
+        ("akademik", words.iter().filter(|w| akademik.contains(w)).count()),
+        ("curhat", words.iter().filter(|w| curhat.contains(w)).count()),
+        ("info", words.iter().filter(|w| info.contains(w)).count()),
+    ];
+
+    counts.sort_by(|a, b| b.1.cmp(&a.1));
+
+    if counts[0].1 > 0 {
+        counts[0].0
+    } else {
+        "umum"
+    }
+}
+
 /// Parse dataset JSON dari format Apify
 fn parse_dataset(file_path: &str) -> Result<Vec<ParsedRecord>, String> {
     let data = fs::read_to_string(file_path)
@@ -353,10 +387,14 @@ pub async fn analyze_dataset(req: &AnalyzeRequest) -> Result<AnalyzeResponse, St
         .map(|rec| {
             let score = score_sentiment(&rec.text);
             let sentiment_label = classify_sentiment(score);
+            let normalized_words = normalize_text(&rec.text);
+            let word_refs: Vec<&str> = normalized_words.iter().map(|s| s.as_str()).collect();
+            let topic = detect_topic(&word_refs).to_string();
             TextItem {
                 text: rec.text.clone(),
                 score,
                 sentiment: sentiment_label.to_string(),
+                topic,
                 timestamp: rec.timestamp.clone(),
                 likes: rec.likes,
                 is_comment: rec.is_comment,
