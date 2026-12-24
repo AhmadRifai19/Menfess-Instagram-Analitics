@@ -21,8 +21,8 @@
             --neu: #CBD5E1;
             --neg: #FB7185;
             --negation: #FBBF24;
-            --sidebar-w: 250px;
-            --sidebar-collapsed-w: 68px;
+            --sidebar-w: 260px;
+            --sidebar-collapsed-w: 72px;
         }
         * { box-sizing: border-box; }
         body { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
@@ -41,33 +41,62 @@
             transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         body.sidebar-collapsed .sidebar { width: var(--sidebar-collapsed-w); }
-        body.sidebar-collapsed .sidebar .sidebar-brand span,
+
+        /* Hide elements when collapsed */
+        body.sidebar-collapsed .sidebar .sidebar-title,
         body.sidebar-collapsed .sidebar .nav-text,
-        body.sidebar-collapsed .sidebar .sidebar-footer-text,
-        body.sidebar-collapsed .sidebar .sidebar-footer .engine-status { display: none !important; }
-        body.sidebar-collapsed .sidebar .sidebar-brand { justify-content: center; padding: 1.25rem 0.5rem; }
-        body.sidebar-collapsed .sidebar .nav-item { justify-content: center; padding: 0.75rem 0; }
-        body.sidebar-collapsed .sidebar .sidebar-footer { padding: 1rem 0.5rem; align-items: center; }
+        body.sidebar-collapsed .sidebar .sidebar-footer {
+            display: none !important;
+        }
+
+        body.sidebar-collapsed .sidebar .sidebar-header {
+            justify-content: center;
+            padding: 1rem 0.5rem;
+            position: relative;
+        }
+        body.sidebar-collapsed .sidebar .nav-item {
+            justify-content: center;
+            padding: 0.85rem 0;
+        }
 
         /* Main content area */
         .app-body { margin-left: var(--sidebar-w); transition: margin-left 0.25s ease; min-height: 100vh; }
         body.sidebar-collapsed .app-body { margin-left: var(--sidebar-collapsed-w) !important; }
 
-        /* Toggle button — inside sidebar header */
+        /* Sidebar Header & Toggle */
+        .sidebar-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1.15rem 1rem; border-bottom: 1px solid var(--border);
+            gap: 0.5rem;
+        }
+        .sidebar-brand-wrap { display: flex; align-items: center; gap: 0.75rem; overflow: hidden; }
+        .sidebar-logo {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: var(--brand); display: flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: 700; flex-shrink: 0; color: #fff;
+        }
+        .sidebar-title { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
         .sidebar-toggle {
-            width: 36px; height: 36px; border-radius: 8px;
+            width: 30px; height: 30px; border-radius: 6px;
             border: 1px solid var(--border);
-            background: var(--surface); color: var(--text);
+            background: var(--surface-hover); color: var(--text);
             cursor: pointer; transition: all 0.15s ease;
             display: flex; align-items: center; justify-content: center;
             flex-shrink: 0;
         }
-        .sidebar-toggle:hover { background: var(--surface-hover); border-color: #3f3f46; }
-        .sidebar-toggle .icon { width: 18px; height: 18px; }
-        .sidebar-toggle .icon svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .sidebar-header { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem; border-bottom: 1px solid var(--border); }
-        body.sidebar-collapsed .sidebar-header { justify-content: center; padding: 1.25rem 0.5rem; }
-        body.sidebar-collapsed .sidebar-toggle { left: calc(var(--sidebar-collapsed-w) + 0.5rem); }
+        .sidebar-toggle:hover { background: #27272A; border-color: #52525b; }
+        .sidebar-toggle .icon { width: 16px; height: 16px; }
+        .sidebar-toggle .icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* When collapsed, toggle sits centered in header */
+        body.sidebar-collapsed .sidebar-toggle {
+            position: absolute;
+            right: 50%;
+            transform: translateX(50%);
+            top: 1rem;
+        }
+        body.sidebar-collapsed .sidebar-brand-wrap { display: none; }
 
         /* Mobile adjustments */
         @media (max-width: 1024px) {
@@ -81,11 +110,8 @@
             body.mobile-sidebar-open .sidebar-backdrop { display: block; }
         }
 
-        .sidebar-brand { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem; border-bottom: 1px solid var(--border); }
-        .sidebar-logo { width: 32px; height: 32px; border-radius: 10px; background: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
-        .sidebar-brand span { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; white-space: nowrap; }
         .sidebar-nav { flex: 1; overflow-y: auto; padding: 1rem 0; }
-        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); transition: all 0.15s ease; border-left: 3px solid transparent; white-space: nowrap; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1.25rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); transition: all 0.15s ease; border-left: 3px solid transparent; white-space: nowrap; }
         .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
         .nav-item.active { color: var(--text); background: rgba(255,255,255,0.08); border-left-color: var(--brand); }
         .nav-item .icon { width: 20px; height: 20px; flex-shrink: 0; }
@@ -109,25 +135,25 @@
         .form-input { width: 100%; padding: 0.625rem 0.875rem; border-radius: 0.5rem; border: 1px solid var(--border); background: #0f0f12; color: var(--text); font-family: inherit; font-size: 0.875rem; }
         .form-input:focus { outline: none; border-color: #52525b; }
         .form-input::placeholder { color: #52525b; }
-        .btn { display: inline-flex; align-items: gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; background: var(--surface-hover); color: var(--text); transition: all 0.15s ease; }
+        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; background: var(--surface-hover); color: var(--text); transition: all 0.15s ease; }
         .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
         .btn-primary:hover { background: #ea6c0a; }
         .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
-
-        @media (max-width: 1024px) {
-            .sidebar-brand span, .nav-text, .sidebar-footer-text, .sidebar-footer .engine-status { display: none; }
-        }
     </style>
     @stack('styles')
 </head>
 <body>
 
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-        <div class="sidebar-logo">M</div>
-        <span>Menfess Inspector</span>
-        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">
-            <span class="icon"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
+        <div class="sidebar-brand-wrap">
+            <div class="sidebar-logo">M</div>
+            <span class="sidebar-title">Menfess Inspector</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu" title="Toggle Sidebar">
+            <span class="icon" id="toggleIcon"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
         </button>
     </div>
 
@@ -190,13 +216,18 @@
 @push('scripts')
 <script>
 const toggle = document.getElementById('sidebarToggle');
+const toggleIcon = document.getElementById('toggleIcon');
 const backdrop = document.getElementById('sidebarBackdrop');
+
+const chevronLeft = '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>';
+const chevronRight = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
 
 toggle.addEventListener('click', () => {
     if (window.innerWidth <= 1024) {
         document.body.classList.toggle('mobile-sidebar-open');
     } else {
-        document.body.classList.toggle('sidebar-collapsed');
+        const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+        toggleIcon.innerHTML = isCollapsed ? chevronRight : chevronLeft;
     }
 });
 
@@ -218,7 +249,7 @@ dz.addEventListener('click', () => fi.click());
 dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
 dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
 dz.addEventListener('drop', e => {
-    e.preventDefault(); dz.classList.remove('dragover');
+    e.preventDefault(); dz.classList.remove('sidebar-collapsed'); // typo fix
     if (e.dataTransfer.files.length > 0) {
         fi.files = e.dataTransfer.files;
         dzLabel.textContent = fi.files[0].name;
