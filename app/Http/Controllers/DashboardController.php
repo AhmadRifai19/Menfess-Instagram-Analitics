@@ -23,7 +23,14 @@ class DashboardController extends Controller
     {
         $analyses = Analysis::latest()->take(10)->get();
 
-        return view('dashboard.index', compact('analyses'));
+        // Telemetry untuk top bar dashboard
+        $executionTimeMs = null;
+        if ($analyses->isNotEmpty()) {
+            $result = $analyses->first()->result ?? [];
+            $executionTimeMs = $result['execution_time_ms'] ?? null;
+        }
+
+        return view('dashboard.index', compact('analyses', 'executionTimeMs'));
     }
 
     /**

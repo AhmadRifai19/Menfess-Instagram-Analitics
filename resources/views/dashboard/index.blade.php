@@ -195,9 +195,11 @@
             $latest = $analyses->first();
             $latestResult = $latest->result ?? [];
             $latestSummary = $latestResult['summary'] ?? [];
+            $summary = $latestSummary;
             $latestSentiment = $latestResult['sentiment'] ?? ['positive' => 0, 'neutral' => 0, 'negative' => 0];
             $latestTrend = $latestResult['sentiment_trend'] ?? [];
-            $latestKeywords = $latestResult['top_keywords'] ?? [];
+            $latestKeywords = collect($latestResult['top_keywords'] ?? []);
+            $executionTimeMs = $executionTimeMs ?? ($latestResult['execution_time_ms'] ?? 0);
             $totalSent = max(1, ($latestSentiment['positive'] ?? 0) + ($latestSentiment['neutral'] ?? 0) + ($latestSentiment['negative'] ?? 0));
             $posPct = (($latestSentiment['positive'] ?? 0) / $totalSent) * 100;
             $neuPct = (($latestSentiment['neutral'] ?? 0) / $totalSent) * 100;
@@ -287,11 +289,17 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 // Dummy data for initial render - will be overridden by Laravel Blade variables
-const ALL_TEXTS = @json($analyses->isEmpty() ? [] : collect($analyses->first()->result ?? [])->pluck('all_texts') ?? []);
-// Fallback if all_texts not available
-if (!ALL_TEXTS || ALL_TEXTS.length === 0) {
-    ALL_TEXTS = @json($analyses->isEmpty() ? [] : collect($analyses->first()->result ?? [])->pluck('top_positive_texts') ?? []);
-}
+@php
+    $allTextsJson = [];
+    if ($analyses->isNotEmpty()) {
+        $res = $analyses->first()->result ?? [];
+        $allTextsJson = $res['all_texts'] ?? [];
+        if (empty($allTextsJson)) {
+            $allTextsJson = array_merge($res['top_positive_texts'] ?? [], $res['top_negative_texts'] ?? []);
+        }
+    }
+@endphp
+const ALL_TEXTS = @json($allTextsJson);
 
 const SENTIMENT_COLORS = {
     positive: '{{ $pos }}',
@@ -413,7 +421,7 @@ new Chart(trendCtx, {
 const kwCtx = document.getElementById('chartKeywords').getContext('2d');
 new Chart(kwCtx, {
     type: 'bar',
-    data: { labels: @json($latestKeywords ? collect($latestKeywords)->take(15)->pluck('word') : []), datasets: [{ label: 'Frekuensi', data: @json($latestKeywords ? collect($latestKeywords)->take(15)->pluck('count') : []), backgroundColor: '#F97316', borderRadius: 6 }] },
+    data: { labels: @json($latestKeywords->take(15)->pluck('word')), datasets: [{ label: 'Frekuensi', data: @json($latestKeywords->take(15)->pluck('count')), backgroundColor: '#F97316', borderRadius: 6 }] },
     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: '{{ $muted }}', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { ticks: { color: '{{ $muted }}', font: { size: 11, family: 'JetBrains Mono' } }, grid: { display: false } } } }
 });
 
