@@ -170,21 +170,21 @@
 @endpush
 
 @section('content')
-<header class="topbar">
-    <div class="topbar-inner">
-        <div>
-            <h1 class="brand-title">Menfess Inspector</h1>
-            <div class="brand-sub">{{ $analysis->dataset_name }} • {{ $analysis->created_at->format('d M Y, H:i') }}</div>
-        </div>
-        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <div class="telemetry-pill mono">
-                <span class="dot"></span>
-                <span>⚡ {{ number_format($summary['total_posts'] ?? 0) }} posts • {{ $executionTimeMs }} ms</span>
-            </div>
-            <a href="{{ route('dashboard') }}" class="btn-upload btn-primary">Upload JSON</a>
-        </div>
+<div class="container-page" style="max-width:1400px;margin:0 auto;padding:24px 20px 48px;">
+<div class="feed-header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+    <div>
+        <h1 style="font-size:1.25rem;font-weight:700;margin:0;">Menfess Inspector</h1>
+        <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;">{{ $analysis->dataset_name }} • {{ $analysis->created_at->format('d M Y, H:i') }}</div>
     </div>
-</header>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.25);">
+            <span style="width:6px;height:6px;border-radius:50%;background:#F97316;box-shadow:0 0 6px #F97316;"></span>
+            <span class="mono" style="font-size:0.75rem;color:#FDBA74;">⚡ {{ number_format($summary['total_posts'] ?? 0) }} posts • {{ $executionTimeMs }} ms</span>
+        </div>
+        <a href="{{ route('dashboard') }}" class="btn" style="color:var(--muted);font-size:0.8rem;">← Kembali</a>
+    </div>
+</div>
+</div>
 
 <div class="page">
     <div class="split">

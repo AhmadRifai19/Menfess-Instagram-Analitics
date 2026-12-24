@@ -3,88 +3,219 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Data Processor' }} | Data Processor</title>
+    <title>{{ $title ?? 'Data Processor' }} | Menfess Inspector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        :root {
+            --bg: #09090B;
+            --surface: #111114;
+            --surface-hover: #18181B;
+            --border: #27272A;
+            --text: #FAFAFA;
+            --muted: #A1A1AA;
+            --brand: #F97316;
+            --pos: #34D399;
+            --neu: #CBD5E1;
+            --neg: #FB7185;
+            --negation: #FBBF24;
+        }
         * { box-sizing: border-box; }
-        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; background: #09090B; color: #FAFAFA; line-height: 1.5; }
-        .container { max-width: 1000px; margin: 0 auto; padding: 1rem; }
-        .app-header { background: #111114; color: #fff; padding: 1rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #27272A; }
-        .app-header .container { display: flex; justify-content: space-between; align-items: center; }
-        .app-header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; gap: 1rem; }
-        .page-header div { flex: 1; min-width: 0; }
-        .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 800; }
-        .page-header p { margin: 0.25rem 0 0; color: #A1A1AA; font-size: 0.95rem; }
-        h1 { font-size: 1.5rem; font-weight: 800; margin: 0 0 1rem; }
-        h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; }
-        p { margin: 0 0 1rem; }
-        .text-muted { color: #A1A1AA; }
-        .alert { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; background: #111114; color: #FAFAFA; border: 1px solid #27272A; }
-        .alert-success { background: rgba(16,185,129,0.1); color: #6EE7B7; border-color: rgba(16,185,129,0.25); }
-        .filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; background: #111114; padding: 1rem; border-radius: 8px; border: 1px solid #27272A; }
-        .filter-bar .input { padding: 0.5rem 0.75rem; border: 1px solid #3f3f46; border-radius: 6px; font-size: 0.95rem; min-width: 200px; background: #09090B; color:#FAFAFA; }
-        .filter-bar .btn { margin-left: auto; }
-        .clear-filters { color: #A1A1AA; text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem; display: inline-block; }
-        .clear-filters:hover { text-decoration: underline; }
-        table { width: 100%; border-collapse: collapse; background: #111114; border-radius: 8px; overflow: hidden; border: 1px solid #27272A; margin-bottom: 1.5rem; }
-        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #1f1f23; }
-        thead th { background: #18181B; font-weight: 700; color: #A1A1AA; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em; }
-        tr:last-child td { border-bottom: none; }
-        .text-right { text-align: right; }
-        .td-desc { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #fff; }
-        .badge-active { background: #10b981; }
-        .badge-inactive { background: #f59e0b; }
-        .badge-archived { background: #64748b; }
-        .row-actions { display: flex; gap: 0.4rem; }
-        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #27272A; font-size: 0.95rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; background: #18181B; color: #FAFAFA; }
+        body { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+        .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+        a { color: inherit; text-decoration: none; }
+
+        /* Navbar */
+        .navbar {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(9,9,11,0.9); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .navbar-inner {
+            max-width: 1400px; margin: 0 auto; padding: 0.75rem 1.25rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        }
+        .navbar-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1rem; }
+        .navbar-logo { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .navbar-nav { display: flex; align-items: center; gap: 0.25rem; }
+        .nav-link {
+            padding: 0.45rem 0.85rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500;
+            color: var(--muted); transition: all 0.15s ease;
+        }
+        .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+        .nav-link.active { color: var(--text); background: rgba(255,255,255,0.08); }
+        .engine-status {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+            background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #6EE7B7;
+        }
+        .engine-dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; box-shadow: 0 0 6px #34D399; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border);
+            font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit;
+            background: var(--surface-hover); color: var(--text); transition: all 0.15s ease;
+        }
         .btn:hover { background: #27272A; }
-        .btn-primary { background: #F97316; color: #fff; border-color: #F97316; }
+        .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
         .btn-primary:hover { background: #ea6c0a; }
-        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
-        .btn-danger { background: rgba(244,63,94,0.1); color: #FDA4AF; border-color: rgba(244,63,94,0.25); }
-        .btn-danger:hover { background: rgba(244,63,94,0.18); }
-        .pagination { display: flex; justify-content: center; gap: 0.35rem; margin-top: 1rem; }
-        .pagination a, .pagination span { padding: 0.4rem 0.75rem; border: 1px solid #27272A; border-radius: 6px; color: #A1A1AA; text-decoration: none; font-size: 0.9rem; background: #111114; }
-        .pagination a:hover { border-color: #F97316; color: #F97316; }
-        .pagination span { background: #F97316; color: #fff; border-color: #F97316; }
-        .empty { text-align: center; padding: 2rem; color: #A1A1AA; }
-        .empty a { color: #F97316; text-decoration: underline; font-weight: 600; }
-        .back-link { color: #A1A1AA; text-decoration: none; font-size: 0.95rem; margin-top: 1rem; display: inline-block; }
-        .back-link:hover { text-decoration: underline; }
-        .form-row { margin-bottom: 1rem; }
-        .form-label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.35rem; color: #E4E4E7; }
-        .form-label span.req { color: #FB7185; font-weight: 700; }
-        .form-input { width: 100%; max-width: 400px; padding: 0.55rem 0.85rem; border: 1px solid #3f3f46; border-radius: 6px; font-size: 0.95rem; font-family: inherit; background:#09090B; color:#FAFAFA; }
-        .form-input:focus { outline: none; border-color: #F97316; box-shadow: 0 0 0 2px rgba(249,115,22,0.15); }
-        .form-text { font-size: 0.8rem; color: #A1A1AA; margin-top: 0.25rem; display: block; }
-        .form-error { color: #FB7185; font-size: 0.85rem; margin-top: 0.3rem; display: block; font-weight: 600; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .page-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; } .filter-bar .btn { margin-left: 0; width: 100%; margin-top: 0.5rem; } .row-actions { flex-direction: column; } .table-container { overflow-x: auto; } }
-        .table-container { overflow-x: auto; }
-        .form-actions { margin-top: 1.5rem; display: flex; gap: 0.75rem; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 1.25rem; }
+        .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+        .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+        .page-header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
+
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; }
+        .panel-pad { padding: 1.25rem; }
+        .panel-title { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+        .muted { color: var(--muted); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        th { text-align: left; padding: 0.75rem 1rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); border-bottom: 1px solid var(--border); }
+        td { padding: 0.875rem 1rem; border-bottom: 1px solid #1f1f23; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.015); }
+
+        .badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-pos { background: rgba(16,185,129,0.12); color: #34D399; border: 1px solid rgba(16,185,129,0.25); }
+        .badge-neg { background: rgba(244,63,94,0.12); color: #FB7185; border: 1px solid rgba(244,63,94,0.25); }
+        .badge-neu { background: rgba(148,163,184,0.12); color: #CBD5E1; border: 1px solid rgba(148,163,184,0.25); }
+        .badge-brand { background: rgba(249,115,22,0.12); color: #FDBA74; border: 1px solid rgba(249,115,22,0.3); }
+
+        .alert { padding: 0.875rem 1rem; border-radius: 0.625rem; margin-bottom: 1rem; font-size: 0.875rem; border: 1px solid transparent; }
+        .alert-success { background: rgba(16,185,129,0.08); color: #6EE7B7; border-color: rgba(16,185,129,0.2); }
+        .alert-error { background: rgba(244,63,94,0.08); color: #FDA4AF; border-color: rgba(244,63,94,0.2); }
+
+        .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+        .empty h3 { margin: 0 0 0.5rem; color: var(--text); font-size: 1.125rem; }
+        .empty p { margin: 0; font-size: 0.9rem; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center; padding: 1rem;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 1rem;
+            max-width: 480px; width: 100%; padding: 1.5rem;
+        }
+        .modal h2 { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 700; }
+        .modal-close { float: right; background: none; border: none; color: var(--muted); font-size: 1.25rem; cursor: pointer; }
+        .dropzone {
+            border: 2px dashed #3f3f46; border-radius: 0.75rem; padding: 2rem 1rem; text-align: center;
+            color: var(--muted); transition: all 0.15s ease; cursor: pointer;
+        }
+        .dropzone:hover, .dropzone.dragover { border-color: var(--brand); color: var(--text); background: rgba(249,115,22,0.04); }
+        .form-label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text); }
+        .form-input {
+            width: 100%; padding: 0.625rem 0.875rem; border-radius: 0.5rem;
+            border: 1px solid var(--border); background: #0f0f12; color: var(--text); font-family: inherit; font-size: 0.875rem;
+        }
+        .form-input:focus { outline: none; border-color: #52525b; }
+        .form-input::placeholder { color: #52525b; }
+
+        @media (max-width: 768px) {
+            .navbar-inner { flex-wrap: wrap; }
+            .navbar-nav { order: 3; width: 100%; overflow-x: auto; padding-top: 0.5rem; }
+        }
     </style>
     @stack('styles')
 </head>
 <body>
-    @unless(str_starts_with(request()->getRequestUri(), '/dashboard') || str_starts_with(request()->getRequestUri(), '/analyses'))
-    <header class="app-header">
-        <div class="container">
-            <h1>📊 Data Processor</h1>
-            <div style="display:flex; gap:8px;">
-                <a href="{{ route('dashboard') }}" class="btn btn-sm">Dashboard</a>
-                <a href="{{ route('records.index') }}" class="btn btn-sm">Records</a>
-            </div>
-        </div>
-    </header>
 
-    <div class="container">
-        @yield('content')
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a href="{{ route('dashboard') }}" class="navbar-brand">
+            <div class="navbar-logo">M</div>
+            <span>Menfess Inspector</span>
+        </a>
+
+        <div class="navbar-nav">
+            <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">Inspector</a>
+            <a href="{{ route('history.index') }}" class="nav-link {{ request()->routeIs('history.*') ? 'active' : '' }}">Riwayat</a>
+            <a href="{{ route('lexicon.index') }}" class="nav-link {{ request()->routeIs('lexicon.*') ? 'active' : '' }}">Kamus</a>
+            <a href="{{ route('benchmark.index') }}" class="nav-link {{ request()->routeIs('benchmark.*') ? 'active' : '' }}">Benchmark</a>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+            <span class="engine-status"><span class="engine-dot"></span> Rust Ready</span>
+            <button class="btn btn-primary btn-sm" id="openUploadModal">+ Upload JSON</button>
+        </div>
     </div>
-    @else
-        @yield('content')
-    @endunless
-    @stack('scripts')
+</nav>
+
+@if(!str_starts_with(request()->getRequestUri(), '/dashboard') && !str_starts_with(request()->getRequestUri(), '/analyses'))
+<div class="container">
+@endif
+
+@yield('content')
+
+@if(!str_starts_with(request()->getRequestUri(), '/dashboard') && !str_starts_with(request()->getRequestUri(), '/analyses'))
+</div>
+@endif
+
+<!-- Global Upload Modal -->
+<div class="modal-overlay" id="uploadModal">
+    <div class="modal">
+        <button class="modal-close" id="closeUploadModal">&times;</button>
+        <h2>Upload Dataset Baru</h2>
+        <p class="muted" style="font-size:0.875rem; margin-bottom:1rem;">Upload file JSON/CSV hasil scraping Apify untuk dianalisis oleh Rust Engine.</p>
+        <form action="{{ route('dashboard.process') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+            @csrf
+            <label class="form-label" for="uploadLabel">Label / Nama Akun Menfess <span class="muted">(opsional)</span></label>
+            <input type="text" id="uploadLabel" name="label" class="form-input" placeholder="cth: PNM Menfess Cerita" style="margin-bottom:1rem;">
+            <label class="form-label">File Dataset</label>
+            <div class="dropzone" id="dropzone">
+                <input type="file" name="dataset" id="datasetFile" accept=".json,.csv" required style="display:none;">
+                <div style="font-size:1.5rem; margin-bottom:0.5rem;">📄</div>
+                <div style="font-size:0.875rem; font-weight:500;">Pilih file atau drag & drop di sini</div>
+                <div style="font-size:0.75rem; margin-top:0.25rem;" id="dropzoneFile">Format: .json / .csv — Maks 5MB</div>
+            </div>
+            <div style="margin-top:1rem; display:flex; gap:0.75rem; justify-content:flex-end;">
+                <button type="button" class="btn" onclick="document.getElementById('datasetFile').click()">Pilih File</button>
+                <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">⚡ Analisis Sekarang</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+const dz = document.getElementById('dropzone');
+const fi = document.getElementById('datasetFile');
+const dzLabel = document.getElementById('dropzoneFile');
+
+dz.addEventListener('click', () => fi.click());
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) {
+        fi.files = e.dataTransfer.files;
+        dzLabel.textContent = fi.files[0].name;
+    }
+});
+fi.addEventListener('change', () => {
+    if (fi.files.length > 0) dzLabel.textContent = fi.files[0].name;
+});
+
+document.getElementById('openUploadModal').addEventListener('click', () => {
+    document.getElementById('uploadModal').classList.add('show');
+});
+document.getElementById('closeUploadModal').addEventListener('click', () => {
+    document.getElementById('uploadModal').classList.remove('show');
+});
+document.getElementById('uploadModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('show');
+});
+</script>
+@endpush
+
+@stack('scripts')
 </body>
 </html>
