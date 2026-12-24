@@ -40,8 +40,6 @@
             backdrop-filter: blur(12px);
             transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .sidebar-header { position: relative; }
-
         /* Sidebar Header */
         .sidebar-header {
             display: flex; align-items: center; justify-content: space-between;
@@ -108,44 +106,45 @@
         /* COLLAPSED STATE (Desktop) */
         body.sidebar-collapsed .sidebar { width: var(--sidebar-collapsed-w); }
         body.sidebar-collapsed .app-body { margin-left: var(--sidebar-collapsed-w) !important; }
-        
-        /* Hide elements when collapsed */
+
+        /* Hide text elements when collapsed */
         body.sidebar-collapsed .sidebar .sidebar-title,
         body.sidebar-collapsed .sidebar .nav-text,
-        body.sidebar-collapsed .sidebar .engine-status,
-        body.sidebar-collapsed .sidebar .btn-upload-sidebar .nav-text {
+        body.sidebar-collapsed .sidebar .engine-status .status-text {
             display: none !important;
         }
-        
-        /* Center logo when collapsed, hide toggle icon in collapsed state */
+
+        /* Header: logo di atas, toggle di bawahnya (stacked & centered) */
         body.sidebar-collapsed .sidebar .sidebar-header {
-            justify-content: center; padding: 1.25rem 0; gap: 0;
+            flex-direction: column; justify-content: center; align-items: center;
+            gap: 0.5rem; padding: 0.75rem 0; height: auto; min-height: 72px;
         }
-        body.sidebar-collapsed .sidebar .sidebar-toggle {
-            position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%);
-            width: 32px; height: 32px; z-index: 10;
-        }
-        
-        /* Center nav items when collapsed, remove border-left */
+        body.sidebar-collapsed .sidebar .sidebar-brand { gap: 0; }
+        body.sidebar-collapsed .sidebar .sidebar-toggle { margin: 0; }
+
+        /* Nav: icon-only, centered */
         body.sidebar-collapsed .sidebar .nav-item {
             justify-content: center; padding: 0.75rem 0;
-            border-left: none !important;
-            border-right: none !important;
+            border-left: none !important; border-right: none !important;
         }
         body.sidebar-collapsed .sidebar .nav-item.active {
             border-left-color: transparent !important;
+            background: rgba(249,115,22,0.12);
+            border-radius: 8px; margin: 0 0.5rem;
         }
-        
-        /* Footer when collapsed — hide text, keep upload icon */
+
+        /* Footer: status jadi dot-only, upload jadi icon-only */
         body.sidebar-collapsed .sidebar .sidebar-footer {
-            padding: 0.5rem 0; gap: 0.25rem;
+            padding: 0.75rem; gap: 0.5rem; align-items: center;
+        }
+        body.sidebar-collapsed .sidebar .engine-status {
+            padding: 0.25rem 0.5rem; width: fit-content;
         }
         body.sidebar-collapsed .sidebar .btn-upload-sidebar {
-            padding: 0.5rem; border-radius: 6px; width: 40px; margin: 0 auto;
+            width: 40px; height: 40px; margin: 0 auto; padding: 0;
+            border-radius: 8px; justify-content: center;
         }
-        body.sidebar-collapsed .sidebar .btn-upload-sidebar .icon {
-            width: 20px; height: 20px;
-        }
+        body.sidebar-collapsed .sidebar .btn-upload-sidebar .icon { width: 20px; height: 20px; }
 
         /* Main content area */
         .app-body { margin-left: var(--sidebar-w); transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1); min-height: 100vh; }
@@ -215,7 +214,7 @@
     </nav>
 
     <div class="sidebar-footer">
-        <div class="engine-status"><span class="engine-dot"></span> Rust Ready</div>
+        <div class="engine-status"><span class="engine-dot"></span><span class="status-text">Rust Ready</span></div>
         <button class="btn-upload-sidebar" id="openUploadModal" title="Upload JSON">
             <span class="icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
             <span class="nav-text">+ Upload JSON</span>
