@@ -56,12 +56,11 @@
         }
         .sidebar-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        /* Toggle Button — handle di tepi kanan sidebar, tengah vertikal */
+        /* Toggle Button — handle di tepi kanan sidebar, posisi atas */
         .sidebar-toggle {
             position: absolute;
             right: -16px;
-            top: 50%;
-            transform: translateY(-50%);
+            top: 1.5rem;
             width: 32px; height: 48px;
             border-radius: 0 8px 8px 0;
             border: 1px solid var(--border);
