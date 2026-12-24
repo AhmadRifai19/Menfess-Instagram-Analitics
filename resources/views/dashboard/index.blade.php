@@ -46,6 +46,11 @@
     .chip.active.pos { color: var(--pos); border-color: var(--pos-border); background: var(--pos-bg); }
     .chip.active.neu { color: var(--neu); border-color: rgba(148,163,184,0.35); background: var(--neu-bg); }
     .chip.active.neg { color: var(--neg); border-color: var(--neg-border); background: var(--neg-bg); }
+    .chip.active.fas { color: #FBBF24; border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.08); }
+    .chip.active.aku { color: #34D399; border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.08); }
+    .chip.active.cur { color: #FB7185; border-color: rgba(251,113,133,0.4); background: rgba(251,113,133,0.08); }
+    .chip.active.inf { color: #F97316; border-color: rgba(249,115,22,0.4); background: rgba(249,115,22,0.08); }
+    .chip.active.umm { color: var(--muted); border-color: #52525b; background: #27272A; }
 
     .controls-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
     .search-input, .sort-select {
@@ -219,6 +224,13 @@
                         <button class="chip neu" data-filter="neutral">Netral</button>
                         <button class="chip neg" data-filter="negative">Negatif</button>
                     </div>
+                    <div class="chips" id="topicChips" style="margin-top: 10px;">
+                        <button class="chip fas" data-topic="fasilitas">Fasilitas</button>
+                        <button class="chip aku" data-topic="akademik">Akademik</button>
+                        <button class="chip cur" data-topic="curhat">Curhat</button>
+                        <button class="chip inf" data-topic="info">Info</button>
+                        <button class="chip umm" data-topic="umum">Lainnya</button>
+                    </div>
                     <div class="controls-row">
                         <input type="text" id="searchInput" class="search-input" placeholder="Cari kata kunci di feed..." />
                         <select id="sortSelect" class="sort-select">
@@ -287,7 +299,7 @@ const SENTIMENT_VALUES = {
     negative: {{ $latestSentiment['negative'] ?? 0 }},
 };
 
-let activeFilter = 'all', activeSearch = '', activeSort = 'newest';
+let activeFilter = 'all', activeSearch = '', activeSort = 'newest', activeTopic = '';
 
 function escapeHtml(str) {
     return (str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -317,6 +329,7 @@ function formatRelativeTime(iso) {
 function currentItems() {
     let items = ALL_TEXTS.filter(t => {
         if (activeFilter !== 'all' && t.sentiment !== activeFilter) return false;
+        if (activeTopic && t.topic !== activeTopic) return false;
         if (activeSearch && !t.text.toLowerCase().includes(activeSearch)) return false;
         return true;
     });
@@ -427,6 +440,14 @@ document.querySelectorAll('#filterChips .chip').forEach(c => c.addEventListener(
     renderFeed();
 }));
 
+document.querySelectorAll('#topicChips .chip').forEach(c => c.addEventListener('click', () => {
+    const topic = c.dataset.topic;
+    // toggle: click same topic again = clear
+    activeTopic = (activeTopic === topic) ? '' : topic;
+    document.querySelectorAll('#topicChips .chip').forEach(x => x.classList.toggle('active', x.dataset.topic === activeTopic));
+    renderFeed();
+}));
+
 document.getElementById('searchInput').addEventListener('input', e => {
     activeSearch = e.target.value.trim().toLowerCase();
     renderFeed();
@@ -441,8 +462,10 @@ document.getElementById('resetFilters').addEventListener('click', () => {
     activeFilter = 'all';
     activeSearch = '';
     activeSort = 'newest';
+    activeTopic = '';
     document.getElementById('searchInput').value = '';
     document.getElementById('sortSelect').value = 'newest';
+    document.querySelectorAll('#topicChips .chip').forEach(x => x.classList.remove('active'));
     updateChips();
     renderFeed();
 });
