@@ -548,5 +548,6 @@ const TOPIC_LABELS = {
 renderDonut();
 renderFeed();
 renderTopicChart();
+</script>
 @endpush
 @endsection
