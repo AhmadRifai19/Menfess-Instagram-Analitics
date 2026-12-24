@@ -22,7 +22,7 @@
             --neg: #FB7185;
             --negation: #FBBF24;
             --sidebar-w: 250px;
-            --sidebar-collapsed-w: 64px;
+            --sidebar-collapsed-w: 68px;
         }
         * { box-sizing: border-box; }
         body { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
@@ -38,19 +38,40 @@
             border-right: 1px solid var(--border);
             display: flex; flex-direction: column;
             backdrop-filter: blur(12px);
-            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: width 0.25s ease, transform 0.25s ease;
         }
-        .sidebar.collapsed { width: var(--sidebar-collapsed-w); }
-        .sidebar.collapsed .sidebar-brand span, .sidebar.collapsed .nav-text, .sidebar.collapsed .sidebar-footer-text, .sidebar.collapsed .sidebar-footer .engine-status { display: none; }
-        .sidebar.collapsed .sidebar-brand { justify-content: center; padding: 1.25rem 0.5rem; }
-        .sidebar.collapsed .nav-item { justify-content: center; padding: 0.75rem 0; }
-        .sidebar.collapsed .sidebar-footer { padding: 1rem 0.5rem; align-items: center; }
 
-        /* Main content area */
-        .app-body { transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        @media (min-width: 1025px) {
-            .app-body { margin-left: var(--sidebar-w); }
-            .sidebar.collapsed + .app-body { margin-left: var(--sidebar-collapsed-w); }
+        /* Collapsed state (desktop) */
+        body.sidebar-collapsed .sidebar {
+            width: var(--sidebar-collapsed-w);
+        }
+        body.sidebar-collapsed .sidebar .sidebar-brand span,
+        body.sidebar-collapsed .sidebar .nav-text,
+        body.sidebar-collapsed .sidebar .sidebar-footer-text,
+        body.sidebar-collapsed .sidebar .sidebar-footer .engine-status {
+            display: none !important;
+        }
+        body.sidebar-collapsed .sidebar .sidebar-brand {
+            justify-content: center;
+            padding: 1.25rem 0.5rem;
+        }
+        body.sidebar-collapsed .sidebar .nav-item {
+            justify-content: center;
+            padding: 0.75rem 0;
+        }
+        body.sidebar-collapsed .sidebar .sidebar-footer {
+            padding: 1rem 0.5rem;
+            align-items: center;
+        }
+
+        /* Main content offset */
+        .app-body {
+            margin-left: var(--sidebar-w);
+            transition: margin-left 0.25s ease;
+            min-height: 100vh;
+        }
+        body.sidebar-collapsed .app-body {
+            margin-left: var(--sidebar-collapsed-w) !important;
         }
 
         /* Toggle button */
@@ -67,18 +88,21 @@
 
         /* Mobile adjustments */
         @media (max-width: 1024px) {
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.open { transform: translateX(0); }
-            .app-body { margin-left: 0; }
-            .sidebar-backdrop { display: none; position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,0.4); }
-            .sidebar-backdrop.show { display: block; }
+            .sidebar { transform: translateX(-100%); width: var(--sidebar-w) !important; }
+            body.mobile-sidebar-open .sidebar { transform: translateX(0); }
+            .app-body { margin-left: 0 !important; }
+            .sidebar-backdrop {
+                display: none; position: fixed; inset: 0; z-index: 55;
+                background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);
+            }
+            body.mobile-sidebar-open .sidebar-backdrop { display: block; }
         }
 
         .sidebar-brand { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem; border-bottom: 1px solid var(--border); }
         .sidebar-logo { width: 32px; height: 32px; border-radius: 10px; background: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
         .sidebar-brand span { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; white-space: nowrap; }
         .sidebar-nav { flex: 1; overflow-y: auto; padding: 1rem 0; }
-        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); transition: all 0.15s ease; border-left: 3px solid transparent; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); transition: all 0.15s ease; border-left: 3px solid transparent; white-space: nowrap; }
         .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
         .nav-item.active { color: var(--text); background: rgba(255,255,255,0.08); border-left-color: var(--brand); }
         .nav-item .icon { width: 20px; height: 20px; flex-shrink: 0; }
@@ -88,7 +112,7 @@
         .sidebar-footer { padding: 1rem 1.25rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.5rem; }
         .engine-status { padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #6EE7B7; display: flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap; }
         .engine-dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; box-shadow: 0 0 6px #34D399; }
-        .btn-upload-sidebar { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.625rem 1rem; border-radius: 0.625rem; border: 1px solid var(--brand); background: var(--brand); color: #fff; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+        .btn-upload-sidebar { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.625rem 1rem; border-radius: 0.625rem; border: 1px solid var(--brand); background: var(--brand); color: #fff; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
         .btn-upload-sidebar:hover { background: #ea6c0a; }
 
         .container { max-width: none; margin: 0 auto; padding: 1.5rem 2rem; width: 100%; }
@@ -140,7 +164,7 @@
 
     <div class="sidebar-footer">
         <div class="engine-status"><span class="engine-dot"></span> Rust Ready</div>
-        <button class="btn-upload-sidebar" id="openUploadModal">
+        <button class="btn-upload-sidebar" id="openUploadModal" title="Upload JSON">
             <span class="icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
             <span class="nav-text">+ Upload JSON</span>
         </button>
@@ -177,24 +201,19 @@
 
 @push('scripts')
 <script>
-const sidebar = document.getElementById('sidebar');
 const toggle = document.getElementById('sidebarToggle');
 const backdrop = document.getElementById('sidebarBackdrop');
 
-// Desktop toggle (collapsed)
 toggle.addEventListener('click', () => {
-    if (window.innerWidth > 1024) {
-        sidebar.classList.toggle('collapsed');
+    if (window.innerWidth <= 1024) {
+        document.body.classList.toggle('mobile-sidebar-open');
     } else {
-        sidebar.classList.toggle('open');
-        backdrop.classList.toggle('show');
+        document.body.classList.toggle('sidebar-collapsed');
     }
 });
 
-// Close mobile sidebar on backdrop click
 backdrop.addEventListener('click', () => {
-    sidebar.classList.remove('open');
-    backdrop.classList.remove('show');
+    document.body.classList.remove('mobile-sidebar-open');
 });
 
 // Modal Logic
