@@ -28,7 +28,9 @@
     .pulse-legend { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; font-size: 0.75rem; color: var(--muted); }
     .pulse-legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
 
-    .donut-wrap { position: relative; height: 240px; }
+    .donut-wrap { position: relative; height: 200px; display: flex; align-items: center; justify-content: center; }
+    .donut-wrap svg path { transition: opacity 0.2s ease; }
+    .donut-wrap svg path:hover { opacity: 0.85; cursor: pointer; }
     .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
     .donut-center .num { font-size: 28px; font-weight: 700; }
     .donut-center .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
@@ -157,8 +159,7 @@
                 <!-- Donut Chart -->
                 <div class="panel panel-pad">
                     <div class="panel-title">Distribusi <span class="muted">klik segmen untuk filter</span></div>
-                    <div class="donut-wrap" style="height: 200px;">
-                        <canvas id="sentimentDonut"></canvas>
+                    <div class="donut-wrap" id="sentimentDonutWrap" style="height: 180px;">
                         <div class="donut-center">
                             <div class="num mono">{{ number_format($totalSent) }}</div>
                             <div class="lbl">Total Teks</div>
@@ -221,7 +222,6 @@
     @endif
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 @php
     $allTextsJson = [];
@@ -232,29 +232,23 @@
             $allTextsJson = array_merge($res['top_positive_texts'] ?? [], $res['top_negative_texts'] ?? []);
         }
     }
-    // Fallback jika masih kosong: pakai summary counts sebagai placeholder
-    if (empty($allTextsJson) && array_key_exists('sentiment', $res ?? [])) {
-        $sent = $res['sentiment'] ?? [];
-        $allTextsJson = [];
-        foreach ($sent as $type => $count) {
-            for ($i = 0; $i < min($count, 5); $i++) {
-                $allTextsJson[] = [
-                    'text' => $type . ' sample',
-                    'sentiment' => $type,
-                    'score' => $type === 'positive' ? 1 : ($type === 'negative' ? -1 : 0),
-                ];
-            }
-        }
-    }
 @endphp
 const ALL_TEXTS = @json($allTextsJson);
-if (ALL_TEXTS.length === 0) {
-    console.warn('[Menfess Inspector] Tidak ada data all_texts. Mengecek fallback top_positive_texts/top_negative_texts...');
+const SENTIMENT_VALUES = {
+    positive: {{ $latestSentiment['positive'] ?? 0 }},
+    neutral: {{ $latestSentiment['neutral'] ?? 0 }},
+    negative: {{ $latestSentiment['negative'] ?? 0 }},
+};
+
+let activeFilter = 'all', activeSearch = '', activeSort = 'newest';
+
+function escapeHtml(str) {
+    return (str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 function highlightText(text) {
     if (!text) return '';
-    const safe = text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const safe = escapeHtml(text);
     const pos = ['bagus','keren','mantap','senang','suka','bahagia','nyaman','sehat'];
     const neg = ['jelek','buruk','parah','gila','ampas','kecewa','marah','benci'];
     let html = safe;
@@ -273,16 +267,14 @@ function formatRelativeTime(iso) {
     return d.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
 }
 
-let activeFilter='all', activeSearch='', activeSort='newest';
-
 function currentItems() {
     let items = ALL_TEXTS.filter(t => {
-        if (activeFilter!=='all' && t.sentiment!==activeFilter) return false;
+        if (activeFilter !== 'all' && t.sentiment !== activeFilter) return false;
         if (activeSearch && !t.text.toLowerCase().includes(activeSearch)) return false;
         return true;
     });
-    if (activeSort==='newest') items.sort((a,b)=>(b.timestamp?new Date(b.timestamp).getTime():0)-(a.timestamp?new Date(a.timestamp).getTime():0));
-    else if (activeSort==='score_desc') items.sort((a,b)=>b.score-a.score);
+    if (activeSort === 'newest') items.sort((a,b)=>(b.timestamp?new Date(b.timestamp).getTime():0)-(a.timestamp?new Date(a.timestamp).getTime():0));
+    else if (activeSort === 'score_desc') items.sort((a,b)=>b.score-a.score);
     else items.sort((a,b)=>a.score-b.score);
     return items;
 }
@@ -291,11 +283,11 @@ function renderFeed() {
     const items = currentItems();
     document.getElementById('feedCount').textContent = items.length;
     const feed = document.getElementById('feedList');
-    document.getElementById('emptyState').style.display = items.length===0?'block':'none';
+    document.getElementById('emptyState').style.display = items.length === 0 ? 'block' : 'none';
     feed.innerHTML = '';
     items.slice(0,150).forEach(t => {
         const cls = t.sentiment==='positive'?'pos':(t.sentiment==='negative'?'neg':'neu');
-        const sign = t.score>0?'+':';
+        const sign = t.score>0?'+':(t.score<0?'-':'');
         const card = document.createElement('div');
         card.className = 'feed-card';
         card.innerHTML = `
@@ -310,27 +302,103 @@ function renderFeed() {
     });
 }
 
-// Donut
-const donutCtx = document.getElementById('sentimentDonut').getContext('2d');
-new Chart(donutCtx, {
-    type:'doughnut',
-    data:{labels:['Positif','Netral','Negatif'],datasets:[{data:[
-        {{ $latestSentiment['positive'] ?? 0 }},
-        {{ $latestSentiment['neutral'] ?? 0 }},
-        {{ $latestSentiment['negative'] ?? 0 }},
-    ],backgroundColor:['#34D399','#94A3B8','#FB7185'],borderWidth:0,hoverOffset:4}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'70%',
-        plugins:{legend:{position:'bottom',labels:{color:'#A1A1AA',font:{size:11}}}},
-        onClick:(e,els)=>{if(els.length>0){activeFilter=['positive','neutral','negative'][els[0]];updateChips();renderFeed();}}
-    }
+// Donut chart using SVG (no external library needed)
+function renderDonut() {
+    const total = SENTIMENT_VALUES.positive + SENTIMENT_VALUES.neutral + SENTIMENT_VALUES.negative;
+    const donutWrap = document.getElementById('sentimentDonutWrap');
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const size = 180;
+    const outerR = 80, innerR = 52;
+    const cx = size/2, cy = size/2;
+
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
+    svg.style.display = 'block';
+    svg.style.margin = '0 auto';
+
+    const segments = [
+        { label: 'Positif', value: SENTIMENT_VALUES.positive, color: '#34D399', key: 'positive' },
+        { label: 'Netral', value: SENTIMENT_VALUES.neutral, color: '#94A3B8', key: 'neutral' },
+        { label: 'Negatif', value: SENTIMENT_VALUES.negative, color: '#FB7185', key: 'negative' },
+    ];
+
+    let startAngle = 0;
+    segments.forEach(seg => {
+        if (total === 0 || seg.value === 0) return;
+        const sweep = (seg.value / total) * 360;
+        const endAngle = startAngle + sweep;
+
+        // For a full circle when only one segment has value
+        let pathData;
+        if (sweep >= 359.9) {
+            pathData = `M ${cx} ${cy-outerR} A ${outerR} ${outerR} 0 1 1 ${cx-0.1} ${cy-outerR} Z M ${cx} ${cy-innerR} A ${innerR} ${innerR} 0 1 0 ${cx-0.1} ${cy-innerR} Z`;
+        } else {
+            const polar = (r, a) => {
+                const rad = (a - 90) * Math.PI / 180;
+                return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+            };
+            const [osx, osy] = polar(outerR, startAngle);
+            const [oex, oey] = polar(outerR, endAngle);
+            const [isx, isy] = polar(innerR, endAngle);
+            const [iex, iey] = polar(innerR, startAngle);
+            const largeArc = sweep > 180 ? 1 : 0;
+            pathData = `M ${osx} ${osy} A ${outerR} ${outerR} 0 ${largeArc} 1 ${oex} ${oey} L ${isx} ${isy} A ${innerR} ${innerR} 0 ${largeArc} 0 ${iex} ${iey} Z`;
+        }
+
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', pathData);
+        path.setAttribute('fill', seg.color);
+        path.setAttribute('data-key', seg.key);
+        path.style.cursor = 'pointer';
+        path.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
+        path.addEventListener('mouseenter', () => { path.style.filter = 'brightness(1.2)'; });
+        path.addEventListener('mouseleave', () => { path.style.filter = ''; });
+        path.addEventListener('click', () => {
+            activeFilter = seg.key;
+            updateChips();
+            renderFeed();
+        });
+        svg.appendChild(path);
+        startAngle = endAngle;
+    });
+
+    donutWrap.appendChild(svg);
+}
+
+function updateChips() {
+    document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === activeFilter));
+}
+
+document.querySelectorAll('#filterChips .chip').forEach(c => c.addEventListener('click', () => {
+    activeFilter = c.dataset.filter;
+    updateChips();
+    renderFeed();
+}));
+
+document.getElementById('searchInput').addEventListener('input', e => {
+    activeSearch = e.target.value.trim().toLowerCase();
+    renderFeed();
 });
 
-function updateChips(){document.querySelectorAll('#filterChips .chip').forEach(c=>c.classList.toggle('active',c.dataset.filter===activeFilter));}
+document.getElementById('sortSelect').addEventListener('change', e => {
+    activeSort = e.target.value;
+    renderFeed();
+});
 
-document.querySelectorAll('#filterChips .chip').forEach(c=>c.addEventListener('click',()=>{activeFilter=c.dataset.filter;updateChips();renderFeed();}));
-document.getElementById('searchInput').addEventListener('input',e=>{activeSearch=e.target.value.trim().toLowerCase();renderFeed();});
-document.getElementById('sortSelect').addEventListener('change',e=>{activeSort=e.target.value;renderFeed();});
-document.getElementById('resetFilters').addEventListener('click',()=>{activeFilter='all';activeSearch='';activeSort='newest';document.getElementById('searchInput').value='';document.getElementById('sortSelect').value='newest';updateChips();renderFeed();});
+document.getElementById('resetFilters').addEventListener('click', () => {
+    activeFilter = 'all';
+    activeSearch = '';
+    activeSort = 'newest';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('sortSelect').value = 'newest';
+    updateChips();
+    renderFeed();
+});
+
+// Render everything
+renderDonut();
 renderFeed();
 </script>
 @endpush
