@@ -51,6 +51,28 @@
     .trow.active .tcount { color: var(--text); }
     .trow.active .tlabel { color: #FDBA74; }
 
+    /* Tooltip hover */
+    .trow { position: relative; }
+    .trow .ttip {
+        position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 6px);
+        background: #18181B; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+        width: 220px; box-shadow: 0 10px 30px rgba(0,0,0,.45); z-index: 30;
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease, visibility .18s;
+    }
+    .trow:hover .ttip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    .trow .ttip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: var(--border); }
+    .ttip-head { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700; margin-bottom: 7px; }
+    .ttip-head i { width: 9px; height: 9px; border-radius: 3px; }
+    .ttip-head .ttip-total { margin-left: auto; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+    .ttip-stats { display: flex; flex-direction: column; gap: 4px; }
+    .ttip-stat { display: flex; align-items: center; gap: 7px; font-size: 0.72rem; color: var(--muted); }
+    .ttip-stat i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .ttip-stat b { margin-left: auto; color: var(--text); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .ttip-dominant { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.7rem; color: var(--muted); }
+    .ttip-dominant b { color: var(--text); font-weight: 600; }
+    .ttip-hint { margin-top: 6px; font-size: 0.66rem; color: var(--accent); font-weight: 500; }
+
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
         padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
@@ -535,6 +557,14 @@ function renderTopicChart() {
                 <div style="width:${100-segPos-segNeu}%; background:#FB7185;"></div>
             </div>
             <div class="tcount mono">${c.total}</div>
+            <div class="ttip">
+                <div class="ttip-head"><i style="background:${TOPIC_COLORS[k] || '#A1A1AA'}"></i>${TOPIC_LABELS[k] || k} — ${c.total} teks</div>
+                <div class="ttip-stat"><i style="background:#34D399"></i> Positif ${c.positive} <span style="margin-left:auto">${Math.round(c.positive/c.total*100)}%</span></div>
+                <div class="ttip-stat"><i style="background:#94A3B8"></i> Netral ${c.neutral} <span style="margin-left:auto">${Math.round(c.neutral/c.total*100)}%</span></div>
+                <div class="ttip-stat"><i style="background:#FB7185"></i> Negatif ${c.negative} <span style="margin-left:auto">${Math.round(c.negative/c.total*100)}%</span></div>
+                <div class="ttip-dominant">Sentimen dominan: <b>${c.positive > c.negative && c.positive >= c.neutral ? 'Positif' : c.negative > c.positive && c.negative >= c.neutral ? 'Negatif' : 'Netral'}</b></div>
+                <div class="ttip-hint">Klik baris untuk memfilter feed</div>
+            </div>
         </div>`;
     }).join('') + '<div style="font-size:10px;color:var(--muted)">Dot = topik · Bar = komposisi sentimen · Klik baris untuk memfilter feed</div>';
     wrap.querySelectorAll('.trow').forEach(r => r.addEventListener('click', () => {
