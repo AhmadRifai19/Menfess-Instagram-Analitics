@@ -244,14 +244,14 @@
                 <!-- Telemetry -->
                 <div class="panel panel-pad">
                     <div class="panel-title">Telemetry</div>
-                    <div style="display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background: rgba(249,115,22,0.08); border:1px solid rgba(249,115,22,0.25); width:fit-content;">
-                        <span style="width:6px;height:6px;border-radius:50%;background:#F97316;box-shadow:0 0 6px #F97316;"></span>
-                        <span class="mono" style="font-size:0.75rem; color:#FDBA74;">
+                    <div style="display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background: rgba(249,115,22,0.08); border:1px solid rgba(249,115,22,0.25); width:fit-content; max-width: 100%; overflow:hidden;">
+                        <span style="width:6px;height:6px;border-radius:50%;background:#F97316;box-shadow:0 0 6px #F97316; flex-shrink:0;"></span>
+                        <span class="mono" style="font-size:0.75rem; color:#FDBA74; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                             ⚡ {{ number_format($latestSummary['total_posts'] ?? 0) }} posts • {{ $executionTimeMs }} ms
                         </span>
                     </div>
                     <div style="margin-top: 12px; font-size: 0.8rem; color: var(--muted);">
-                        Dataset: <strong style="color: var(--text);" title="{{ $latest->dataset_name }}" class="truncate">{{ $latest->dataset_name }}</strong>
+                        Dataset: <strong style="color: var(--text);">{{ Str::limit($latest->dataset_name, 20) }}</strong>
                         <br>{{ $latest->created_at->diffForHumans() }}
                     </div>
                 </div>
