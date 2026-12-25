@@ -13,6 +13,19 @@
     }
     .split { display:grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
     @media (max-width: 1024px) { .split { grid-template-columns: 1fr; } }
+
+    .three-col-layout {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 14px;
+        align-items: start;
+    }
+    @media (max-width: 1280px) {
+        .three-col-layout {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+    }
     .left-panel { position: sticky; top: 1rem; display:flex; flex-direction:column; gap:14px; }
 
     /* Panel & padding untuk konsistensi UI */
@@ -258,49 +271,49 @@
                     </div>
                 </div>
 
-                <!-- Topik & Sentimen -->
-                <div class="panel panel-pad">
-                    <div class="panel-title">Topik & Sentimen <span class="muted">klik baris untuk filter</span></div>
-                    <div id="topicChart" class="topic-chart"></div>
-                </div>
+                <!-- Topik & Sentimen + Filters + Keywords (Sejajar di samping topik) -->
+                <div class="three-col-layout">
+                    <div class="panel panel-pad">
+                        <div class="panel-title">Topik & Sentimen <span class="muted">klik baris</span></div>
+                        <div id="topicChart" class="topic-chart"></div>
+                    </div>
 
-                <!-- Filters -->
-                <div class="panel panel-pad">
-                    <div class="panel-title">Filter & Pencarian</div>
-                    <div class="chips" id="filterChips">
-                        <button class="chip active" data-filter="all">Semua</button>
-                        <button class="chip pos" data-filter="positive">Positif</button>
-                        <button class="chip neu" data-filter="neutral">Netral</button>
-                        <button class="chip neg" data-filter="negative">Negatif</button>
+                    <div class="panel panel-pad">
+                        <div class="panel-title">Filter & Pencarian</div>
+                        <div class="chips" id="filterChips">
+                            <button class="chip active" data-filter="all">Semua</button>
+                            <button class="chip pos" data-filter="positive">Positif</button>
+                            <button class="chip neu" data-filter="neutral">Netral</button>
+                            <button class="chip neg" data-filter="negative">Negatif</button>
+                        </div>
+                        <div class="chips" id="topicChips" style="margin-top: 10px;">
+                            <button class="chip fas" data-topic="fasilitas">Fasilitas</button>
+                            <button class="chip aku" data-topic="akademik">Akademik</button>
+                            <button class="chip cur" data-topic="curhat">Curhat</button>
+                            <button class="chip inf" data-topic="info">Info</button>
+                            <button class="chip umm" data-topic="umum">Lainnya</button>
+                        </div>
+                        <div class="controls-row">
+                            <input type="text" id="searchInput" class="search-input" placeholder="Cari..." />
+                            <select id="sortSelect" class="sort-select">
+                                <option value="newest">Terbaru</option>
+                                <option value="score_desc">Skor Tertinggi</option>
+                                <option value="score_asc">Skor Terendah</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="chips" id="topicChips" style="margin-top: 10px;">
-                        <button class="chip fas" data-topic="fasilitas">Fasilitas</button>
-                        <button class="chip aku" data-topic="akademik">Akademik</button>
-                        <button class="chip cur" data-topic="curhat">Curhat</button>
-                        <button class="chip inf" data-topic="info">Info</button>
-                        <button class="chip umm" data-topic="umum">Lainnya</button>
-                    </div>
-                    <div class="controls-row">
-                        <input type="text" id="searchInput" class="search-input" placeholder="Cari kata kunci di feed..." />
-                        <select id="sortSelect" class="sort-select">
-                            <option value="newest">Terbaru</option>
-                            <option value="score_desc">Skor Tertinggi</option>
-                            <option value="score_asc">Skor Terendah</option>
-                        </select>
-                    </div>
-                </div>
 
-                <!-- Top Keywords -->
-                <div class="panel panel-pad">
-                    <div class="panel-title">Top Keywords</div>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                        @forelse($latestKeywords->take(12) as $kw)
-                            <span style="padding:5px 10px; border-radius:999px; background:#18181B; border:1px solid #27272A; font-size:0.75rem; color:#D4D4D8;">
-                                {{ $kw['word'] }} <span class="mono" style="color:#71717A;">{{ $kw['count'] }}</span>
-                            </span>
-                        @empty
-                            <span class="muted" style="font-size:0.8rem;">Tidak ada keyword.</span>
-                        @endforelse
+                    <div class="panel panel-pad">
+                        <div class="panel-title">Top Keywords</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            @forelse($latestKeywords->take(12) as $kw)
+                                <span style="padding:5px 10px; border-radius:999px; background:#18181B; border:1px solid #27272A; font-size:0.75rem; color:#D4D4D8;">
+                                    {{ $kw['word'] }} <span class="mono" style="color:#71717A;">{{ $kw['count'] }}</span>
+                                </span>
+                            @empty
+                                <span class="muted" style="font-size:0.8rem;">Tidak ada keyword.</span>
+                            @endforelse
+                        </div>
                     </div>
                 </div>
             </aside>
