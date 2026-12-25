@@ -170,12 +170,12 @@
     }
 
     .feed-card {
-        background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-        padding: 16px 18px; transition: all .15s ease;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+        padding: 12px 14px; transition: all .15s ease;
     }
     .feed-card:hover { background: var(--surface-hover); border-color: #3f3f46; transform: translateY(-1px); }
-    .feed-meta { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom: 10px; flex-wrap:wrap; }
-    .feed-time { font-size: 0.75rem; color: var(--muted); }
+    .feed-meta { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom: 6px; flex-wrap:wrap; }
+    .feed-time { font-size: 0.7rem; color: var(--muted); }
     .feed-badge {
         display:inline-flex; align-items:center; gap:8px; padding: 4px 10px; border-radius: 999px;
         font-size: 0.7rem; font-weight: 700;
