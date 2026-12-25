@@ -11,13 +11,13 @@
         --neg-bg: rgba(244,63,94,0.16);
         --neg-border: rgba(244,63,94,0.35);
     }
-    .split { display:grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .split { display:grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
     @media (max-width: 1024px) { .split { grid-template-columns: 1fr; } }
-    .left-panel { position: sticky; top: 1.5rem; }
+    .left-panel { position: sticky; top: 1rem; display:flex; flex-direction:column; gap:14px; }
 
     /* Panel & padding untuk konsistensi UI */
     .panel { background: #111114; border: 1px solid #3f3f46; border-radius: 1rem; }
-    .panel-pad { padding: 1rem; }
+    .panel-pad { padding: 0.85rem; }
     .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .panel-title { font-size: 0.875rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
@@ -110,17 +110,22 @@
         background: #111114;
         border: 1px solid #3f3f46;
         border-radius: 1rem;
-        padding: 1rem;
+        padding: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
     }
     .feed-section {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 10px;
+        flex: 1;
     }
     .feed-scroll-container {
-        max-height: 70vh;
+        max-height: 82vh;
         overflow-y: auto;
         padding-right: 4px;
+        flex: 1;
     }
     .feed-scroll-container::-webkit-scrollbar {
         width: 8px;
