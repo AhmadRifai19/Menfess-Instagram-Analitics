@@ -140,7 +140,7 @@
         flex: 1;
     }
     .feed-scroll-container {
-        max-height: 48vh;
+        max-height: 26vh;
         overflow-y: auto;
         padding-right: 4px;
         flex: 1;
