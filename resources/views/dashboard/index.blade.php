@@ -131,6 +131,8 @@
         display: flex;
         flex-direction: column;
         height: 100%;
+        min-height: 0;
+        max-height: 788px;
     }
     .feed-section {
         display: flex;
@@ -307,9 +309,9 @@
                         </div>
                     </div>
 
-                    <div class="panel panel-pad">
+                    <div class="panel panel-pad" style="flex:1; min-height:0;">
                         <div class="panel-title">Top Keywords</div>
-                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <div style="display:flex; flex-wrap:wrap; gap:6px; overflow-y:auto; max-height:220px; padding-right:4px;">
                             @forelse($latestKeywords->take(12) as $kw)
                                 <span style="padding:5px 10px; border-radius:999px; background:#18181B; border:1px solid #27272A; font-size:0.75rem; color:#D4D4D8;">
                                     {{ $kw['word'] }} <span class="mono" style="color:#71717A;">{{ $kw['count'] }}</span>
