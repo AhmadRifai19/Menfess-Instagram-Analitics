@@ -18,10 +18,9 @@
         display: grid;
         grid-template-columns: 1.1fr 1fr 1fr;
         gap: 12px;
-        align-items: stretch;
+        align-items: start;
     }
     .three-col-layout > .panel {
-        height: 100%;
         display: flex;
         flex-direction: column;
     }
