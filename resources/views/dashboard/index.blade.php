@@ -131,7 +131,8 @@
         padding: 0.85rem;
         display: flex;
         flex-direction: column;
-        height: 100%;
+        height: auto;
+        align-self: start;
     }
     .feed-section {
         display: flex;
