@@ -31,7 +31,7 @@
             gap: 12px;
         }
     }
-    .left-panel { position: sticky; top: 1rem; display:flex; flex-direction:column; gap:14px; }
+    .left-panel { display:flex; flex-direction:column; gap:14px; }
 
     /* Panel & padding untuk konsistensi UI */
     .panel { background: #111114; border: 1px solid #3f3f46; border-radius: 1rem; }
@@ -140,7 +140,7 @@
         flex: 1;
     }
     .feed-scroll-container {
-        max-height: 55vh;
+        max-height: 48vh;
         overflow-y: auto;
         padding-right: 4px;
         flex: 1;
