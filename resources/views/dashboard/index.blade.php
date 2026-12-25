@@ -131,8 +131,7 @@
         padding: 0.85rem;
         display: flex;
         flex-direction: column;
-        height: auto;
-        align-self: start;
+        height: 100%;
     }
     .feed-section {
         display: flex;
@@ -141,7 +140,7 @@
         flex: 1;
     }
     .feed-scroll-container {
-        max-height: 26vh;
+        max-height: 75vh;
         overflow-y: auto;
         padding-right: 4px;
         flex: 1;
