@@ -378,7 +378,10 @@
                             <h2 class="feed-title">Social Feed Stream</h2>
                             <div class="feed-count"><span id="feedCount">0</span> item ditampilkan</div>
                         </div>
-                        <a href="{{ route('dashboard.show', $latest) }}" class="btn btn-sm" style="color:#FDBA74; border-color:rgba(249,115,22,0.3); background:rgba(249,115,22,0.08);">Buka Inspector Lengkap →</a>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <a href="{{ route('dashboard.show', $latest) }}" class="btn btn-sm" style="color:#FDBA74; border-color:rgba(249,115,22,0.3); background:rgba(249,115,22,0.08);">Buka Inspector Lengkap →</a>
+                            <button id="exportReportBtn" class="btn btn-sm" style="color:var(--text); border-color:var(--border); background:var(--surface-hover);" title="Ekspor laporan lengkap (PDF / Print)">⬇ Ekspor Laporan</button>
+                        </div>
                     </div>
                     
                     <div class="feed-scroll-container">
@@ -790,6 +793,76 @@ window.addEventListener('load', autoGenerateAiInsight);
     $latestTrend = $analyses->isNotEmpty() ? ($analyses->first()->result['sentiment_trend'] ?? []) : [];
 @endphp
 const TREND_DATA = @json($latestTrend);
+
+// Export Report: open print-friendly window with full summary
+document.getElementById('exportReportBtn').addEventListener('click', () => {
+    const latest = @json($latest);
+    const result = latest.result || {};
+    const sentiment = result.sentiment || {};
+    const summary = result.summary || {};
+    const allTexts = result.all_texts || [];
+    const aiNarrative = document.getElementById('aiNarrative')?.innerText || '';
+
+    const win = window.open('', '_blank', 'width=800,height=900');
+    win.document.write(`
+        <html>
+        <head>
+            <title>Laporan Analisis - ${latest.dataset_name}</title>
+            <style>
+                body { font-family: 'Inter', system-ui, sans-serif; color: #0a0a0a; background: #fff; padding: 2rem; line-height: 1.6; }
+                h1 { border-bottom: 2px solid #0a0a0a; padding-bottom: 0.5rem; }
+                h2 { margin-top: 1.5rem; }
+                .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 1rem 0; }
+                .stat-box { background: #f5f5f5; padding: 0.75rem; border-radius: 6px; text-align: center; }
+                .stat-box .num { font-size: 1.5rem; font-weight: 700; }
+                .stat-box .lbl { font-size: 0.75rem; color: #555; }
+                .sentiment-bar { display: flex; height: 24px; border-radius: 99px; overflow: hidden; margin: 0.5rem 0; }
+                .sentiment-bar div { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff; }
+                .kws { display: flex; flex-wrap: wrap; gap: 6px; }
+                .kws span { background: #f0f0f0; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; }
+                @media print { .no-print { display: none; } }
+            </style>
+        </head>
+        <body>
+            <div class="no-print" style="margin-bottom:1rem;">
+                <button onclick="window.print()" style="padding:8px 16px; border-radius:6px; border:1px solid #0a0a0a; background:#0a0a0a; color:#fff; cursor:pointer;">🖨 Print / Save PDF</button>
+            </div>
+            <h1>📊 Laporan Analisis Menfess</h1>
+            <p style="color:#555;">Dataset: <strong>${latest.dataset_name}</strong> • ${latest.created_at}</p>
+            ${aiNarrative ? '<div style="background:#FFF8F0; border-left:4px solid #F97316; padding:1rem; margin:1rem 0;"><strong>🤖 Insight AI:</strong><br>' + aiNarrative.replace(/\n/g, '<br>') + '</div>' : ''}
+            <div class="stat-grid">
+                <div class="stat-box"><div class="num">${summary.total_posts ?? 0}</div><div class="lbl">Posts</div></div>
+                <div class="stat-box"><div class="num">${summary.total_comments ?? 0}</div><div class="lbl">Comments</div></div>
+                <div class="stat-box"><div class="num">${summary.total_likes ?? 0}</div><div class="lbl">Total Likes</div></div>
+                <div class="stat-box"><div class="num">${summary.avg_engagement_rate ?? 0}%</div><div class="lbl">Engagement</div></div>
+            </div>
+            <h2>Sentiment Analysis</h2>
+            <div class="sentiment-bar">
+                <div style="width:${((sentiment.positive ?? 0) / Math.max(1, (sentiment.positive ?? 0)+(sentiment.neutral ?? 0)+(sentiment.negative ?? 0))) * 100}%; background:#10B981; min-width:32px;">${sentiment.positive ?? 0}</div>
+                <div style="width:${((sentiment.neutral ?? 0) / Math.max(1, (sentiment.positive ?? 0)+(sentiment.neutral ?? 0)+(sentiment.negative ?? 0))) * 100}%; background:#94A3B8; min-width:32px;">${sentiment.neutral ?? 0}</div>
+                <div style="width:${((sentiment.negative ?? 0) / Math.max(1, (sentiment.positive ?? 0)+(sentiment.neutral ?? 0)+(sentiment.negative ?? 0))) * 100}%; background:#F43F5E; min-width:32px;">${sentiment.negative ?? 0}</div>
+            </div>
+            <p><strong>Positif:</strong> ${sentiment.positive ?? 0} • <strong>Netral:</strong> ${sentiment.neutral ?? 0} • <strong>Negatif:</strong> ${sentiment.negative ?? 0}</p>
+            <h2>Top Keywords</h2>
+            <div class="kws">
+                ${(result.top_keywords ?? []).map(k => `<span>${k.word} <strong>(${k.count})</strong></span>`).join('')}
+            </div>
+            <h2>Top Positive Quotes</h2>
+            <ul>
+                ${(result.top_positive_texts ?? []).map(t => `<li>✅ ${t.text} <em>(skor ${t.score})</em></li>`).join('')}
+            </ul>
+            <h2>Top Negative Quotes</h2>
+            <ul>
+                ${(result.top_negative_texts ?? []).map(t => `<li>❌ ${t.text} <em>(skor ${t.score})</em></li>`).join('')}
+            </ul>
+            <p style="color:#888; font-size:0.8rem; margin-top:2rem; border-top:1px solid #ddd; padding-top:1rem;">
+                Dilakukan otomatis oleh <strong>Menfess Inspector</strong> • ${new Date().toLocaleString('id-ID')}
+            </p>
+        </body>
+        </html>
+    `);
+    win.document.close();
+});
 
 function renderTrendChart() {
     const wrap = document.getElementById('trendChart');
