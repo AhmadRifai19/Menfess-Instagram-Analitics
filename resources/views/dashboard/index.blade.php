@@ -358,7 +358,11 @@
                     </div>
                 </div>
 
-                <!-- Sentiment Trend Line Chart -->
+            </aside>
+
+            <!-- RIGHT PANEL: Social Feed Stream -->
+            <main class="feed-panel">
+                <!-- Sentiment Trend Line Chart (Full-Wide & Interactive) -->
                 <div class="panel panel-pad" style="margin-bottom: 20px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                         <div>
@@ -374,10 +378,7 @@
                     <div id="trendChart" style="height:200px; position:relative; background:#0f0f12; border-radius:8px; border:1px solid #27272A; overflow:hidden;"></div>
                     <div id="trendTooltip" style="position:absolute; display:none; background:#18181b; border:1px solid #3f3f46; padding:8px 12px; border-radius:6px; font-size:0.75rem; color:#f4f4f5; pointer-events:none; z-index:50; box-shadow:0 4px 12px rgba(0,0,0,0.5);"></div>
                 </div>
-            </aside>
 
-            <!-- RIGHT PANEL: Social Feed Stream -->
-            <main class="feed-panel">
                 <div class="feed-section">
                     <div class="feed-header">
                         <div>
@@ -937,9 +938,9 @@ function renderTrendChart() {
         // Vertical hover line guide
         svg += `<line class="hover-guide" data-idx="${idx}" x1="${x.toFixed(1)}" y1="${pad}" x2="${x.toFixed(1)}" y2="${H - pad}" stroke="#3f3f46" stroke-width="1" stroke-dasharray="2 2" opacity="0" style="transition:opacity 0.2s;"/>`;
         
-        series.forEach(s => {
+        series.forEach((s, sIdx) => {
             const y = yScale(d[s.key] || 0);
-            svg += `<circle class="trend-dot" data-date="${d.date}" data-series="${s.label}" data-val="${d[s.key] || 0}" data-color="${s.color}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${s.color}" stroke="#18181b" stroke-width="1.5" style="cursor:pointer; transition:r 0.2s;"/>`;
+            svg += `<circle class="trend-dot" data-idx="${idx}" data-sidx="${sIdx}" data-date="${d.date}" data-series="${s.label}" data-val="${d[s.key] || 0}" data-color="${s.color}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${s.color}" stroke="#18181b" stroke-width="1.5" style="cursor:pointer; transition:r 0.2s;"/>`;
         });
     });
 
@@ -952,24 +953,30 @@ function renderTrendChart() {
 
     dots.forEach(dot => {
         dot.addEventListener('mouseenter', (e) => {
+            const idx = parseInt(dot.getAttribute('data-idx'));
+            const sIdx = parseInt(dot.getAttribute('data-sidx'));
             const date = dot.getAttribute('data-date');
             const seriesName = dot.getAttribute('data-series');
             const val = dot.getAttribute('data-val');
             const color = dot.getAttribute('data-color');
-            const idx = Array.from(dots).indexOf(dot) % TREND_DATA.length;
 
             dot.setAttribute('r', '7');
             guides.forEach(g => {
-                if (g.getAttribute('data-idx') == idx) g.style.opacity = '1';
+                if (parseInt(g.getAttribute('data-idx')) === idx) g.style.opacity = '1';
             });
 
+            // Show all 3 sentiment values for the hovered date
+            const dayData = TREND_DATA[idx];
             tooltip.style.display = 'block';
             tooltip.innerHTML = `
-                <div style="font-weight:600; margin-bottom:2px; color:#a1a1aa;">📅 ${date}</div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <span style="width:8px;height:8px;border-radius:50%;background:${color};display:inline-block;"></span>
-                    <span>${seriesName}: <strong style="color:#fff;">${val} teks</strong></span>
-                </div>
+                <div style="font-weight:600; margin-bottom:4px; color:#a1a1aa;">📅 ${date}</div>
+                ${series.map((s, i) => `
+                    <div style="display:flex; align-items:center; gap:6px; ${i === sIdx ? 'font-weight:600;' : ''}">
+                        <span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block;"></span>
+                        <span>${s.label}: <strong style="color:${i === sIdx ? s.color : '#fff'};">${dayData[s.key] || 0} teks</strong></span>
+                    </div>
+                `).join('')}
+                <div style="font-size:0.65rem; color:#52525b; margin-top:4px; border-top:1px solid #27272A; padding-top:4px;">Titik warna = sentimen dominan hari itu</div>
             `;
         });
 
