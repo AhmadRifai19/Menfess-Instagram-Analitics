@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Deserialize, Default)]
+#[derive(Debug, Deserialize)]
 pub struct AnalyzeRequest {
     pub file_path: String,
     #[serde(default = "default_top_keywords_limit")]
@@ -39,7 +39,7 @@ pub struct Summary {
     pub spam_comments_count: u64,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct KeywordCount {
     pub word: String,
     pub count: u64,
@@ -52,7 +52,7 @@ pub struct PeakHour {
     pub avg_comments: f64,
 }
 
-#[derive(Debug, Serialize, Default)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Sentiment {
     pub positive: u64,
     pub neutral: u64,
@@ -67,7 +67,7 @@ pub struct SentimentTrend {
     pub negative: u64,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct TextSentiment {
     pub text: String,
     pub score: i32,

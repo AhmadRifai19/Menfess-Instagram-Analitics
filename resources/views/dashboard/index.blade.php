@@ -31,11 +31,86 @@
         flex-direction: column;
         min-width: 0;
     }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
     @media (max-width: 1280px) {
         .three-col-layout {
             grid-template-columns: 1fr;
             gap: 20px;
         }
+    }
+
+    /* AI Insight Panel */
+    .ai-insight-panel {
+        background: linear-gradient(135deg, rgba(249,115,22,0.06) 0%, rgba(249,115,22,0.02) 100%);
+        border: 1px solid rgba(249,115,22,0.25);
+        border-radius: 1rem;
+        padding: 1.25rem;
+        margin-bottom: 20px;
+    }
+    .ai-insight-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .ai-insight-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .ai-insight-title .badge {
+        font-size: 0.7rem;
+        background: rgba(249,115,22,0.15);
+        border: 1px solid rgba(249,115,22,0.3);
+        color: #FDBA74;
+        padding: 3px 8px;
+        border-radius: 6px;
+    }
+    .btn-ai-generate {
+        background: var(--brand);
+        border: 1px solid var(--brand);
+        color: #fff;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .btn-ai-generate:hover {
+        background: #ea6c0a;
+    }
+    .btn-ai-generate:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    .ai-narrative {
+        background: #0f0f12;
+        border: 1px solid #3f3f46;
+        border-radius: 0.75rem;
+        padding: 1rem 1.25rem;
+        font-size: 0.9rem;
+        line-height: 1.7;
+        color: #E4E4E7;
+        min-height: 80px;
+    }
+    .ai-narrative.loading::after {
+        content: 'Generating...';
+        color: #52525b;
+        font-style: italic;
+    }
+    .ai-narrative.error {
+        border-color: #F43F5E;
+        background: rgba(244,63,94,0.05);
+        color: #FDA4AF;
     }
     .left-panel { display:flex; flex-direction:column; gap:14px; }
 
@@ -305,6 +380,20 @@
                     </div>
                 </div>
             </main>
+        </div>
+
+        <!-- AI Insight: Penjelasan naratif dari Groq API -->
+        <div class="ai-insight-panel">
+            <div class="ai-insight-header">
+                <div class="ai-insight-title">
+                    🤖 Insight AI
+                    <span class="badge">llama-3.1-8b</span>
+                </div>
+                <button id="aiGenerateBtn" class="btn-ai-generate">Jelaskan dengan AI</button>
+            </div>
+            <div id="aiNarrative" class="ai-narrative">
+                Klik tombol di atas untuk mendapatkan penjelasan naratif dari hasil analisis. AI akan merangkum sentimen, topik utama, dan kutipan teks dalam bahasa yang mudah dipahami.
+            </div>
         </div>
 
         <!-- Tiga section sejajar penuh di bawah (nggak bisa tabrakan dengan feed) -->
@@ -618,6 +707,45 @@ const TOPIC_LABELS = {
     info: 'Info',
     umum: 'Lainnya'
 };
+
+// AI Insight button
+const aiGenerateBtn = document.getElementById('aiGenerateBtn');
+const aiNarrative = document.getElementById('aiNarrative');
+
+aiGenerateBtn.addEventListener('click', async () => {
+    aiGenerateBtn.disabled = true;
+    aiGenerateBtn.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite"></span> Generating...';
+    aiNarrative.classList.remove('error');
+    aiNarrative.innerHTML = '';
+    aiNarrative.classList.add('loading');
+
+    try {
+        const res = await fetch('{{ route("dashboard.ai-insight") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || document.querySelector('input[name="_token"]')?.value || '',
+            },
+            body: JSON.stringify({})
+        });
+        const data = await res.json();
+        aiNarrative.classList.remove('loading');
+
+        if (data.status === 'success' && data.narrative) {
+            aiNarrative.innerHTML = data.narrative;
+        } else {
+            aiNarrative.classList.add('error');
+            aiNarrative.textContent = data.narrative || 'Gagal memuat insight AI.';
+        }
+    } catch (e) {
+        aiNarrative.classList.remove('loading');
+        aiNarrative.classList.add('error');
+        aiNarrative.textContent = 'Terjadi kesalahan saat menghubungi AI: ' + e.message;
+    } finally {
+        aiGenerateBtn.disabled = false;
+        aiGenerateBtn.innerHTML = 'Jelaskan dengan AI';
+    }
+});
 
 // Render everything
 renderDonut();

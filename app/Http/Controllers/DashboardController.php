@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Analysis;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -167,6 +168,59 @@ class DashboardController extends Controller
     }
 
     /**
+     * Dapatkan narasi AI dari Groq API berdasarkan hasil analisis.
+     * Menggunakan ringkasan statistik: sentimen, topik, kata kunci, dan kutipan teks.
+     */
+    public function aiInsight(): JsonResponse
+    {
+        // Ambil data analisis terakhir
+        $latestAnalysis = Analysis::latest()->first();
+
+        if ($latestAnalysis && $latestAnalysis->result) {
+            $result = $latestAnalysis->result;
+        } else {
+            // Return fallback narasi jika belum ada data
+            return response()->json([
+                'status' => 'success',
+                'narrative' => 'Belum ada data analisis. Unggah dataset terlebih dahulu untuk mendapatkan wawasan AI.',
+                'model' => 'llama-3.1-8b-instant',
+            ]);
+        }
+
+        $sentiment = $result['sentiment'] ?? ['positive' => 0, 'neutral' => 0, 'negative' => 0];
+        $topKeywords = $result['top_keywords'] ?? [];
+        $topPositiveTexts = $result['top_positive_texts'] ?? [];
+        $topNegativeTexts = $result['top_negative_texts'] ?? [];
+        $totalTexts = $result['summary']['total_texts_analyzed'] ?? 0;
+        $totalPosts = $result['summary']['total_posts'] ?? 0;
+
+        $groqApiKey = env('GROQ_API_KEY');
+
+        $response = Http::withHeaders([
+            'x-groq-api-key' => $groqApiKey,
+        ])->timeout(60)->post($this->engineUrl.'/api/ai-insight', [
+            'sentiment' => $sentiment,
+            'topics' => [],
+            'top_keywords' => array_slice($topKeywords, 0, 15),
+            'top_positive_texts' => array_slice($topPositiveTexts, 0, 5),
+            'top_negative_texts' => array_slice($topNegativeTexts, 0, 5),
+            'total_texts' => $totalTexts,
+            'total_posts' => $totalPosts,
+        ]);
+
+        if ($response->failed()) {
+            \Log::error('Groq AI Insight Error: ' . $response->body());
+            return response()->json([
+                'status' => 'error',
+                'narrative' => 'Gagal menghubungi AI Insight. Pastikan GROQ_API_KEY valid dan engine berjalan.',
+                'model' => 'llama-3.1-8b-instant',
+            ]);
+        }
+
+        return $response->json();
+    }
+
+    /**
      * Hapus satu analisis.
      */
     public function destroy(Analysis $analysis): RedirectResponse
@@ -174,7 +228,7 @@ class DashboardController extends Controller
         $analysis->delete();
 
         return redirect()
-            ->route('dashboard')
-            ->with('success', 'Analisis dihapus.');
+            ->route("dashboard")
+            ->with("success", "Analisis dihapus.");
     }
 }
