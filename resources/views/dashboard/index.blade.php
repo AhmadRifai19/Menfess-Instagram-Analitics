@@ -221,6 +221,7 @@
         flex-direction: column;
         gap: 10px;
         flex: 1;
+        min-height: 0;   /* allow shrink inside feed-panel max-height cap */
     }
     .feed-scroll-container {
         overflow-y: auto;
