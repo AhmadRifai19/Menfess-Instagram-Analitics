@@ -183,7 +183,7 @@ class DashboardController extends Controller
             return response()->json([
                 'status' => 'success',
                 'narrative' => 'Belum ada data analisis. Unggah dataset terlebih dahulu untuk mendapatkan wawasan AI.',
-                'model' => 'llama-3.1-8b-instant',
+                'model' => 'gpt-oss-120b',
             ]);
         }
 
@@ -213,11 +213,11 @@ class DashboardController extends Controller
             return response()->json([
                 'status' => 'error',
                 'narrative' => 'Gagal menghubungi AI Insight. Pastikan GROQ_API_KEY valid dan engine berjalan.',
-                'model' => 'llama-3.1-8b-instant',
+                'model' => 'gpt-oss-120b',
             ]);
         }
 
-        return $response->json();
+        return response()->json($response->json());
     }
 
     /**

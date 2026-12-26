@@ -387,7 +387,7 @@
             <div class="ai-insight-header">
                 <div class="ai-insight-title">
                     🤖 Insight AI
-                    <span class="badge">llama-3.1-8b</span>
+                    <span class="badge">gpt-oss-120b</span>
                 </div>
                 <button id="aiGenerateBtn" class="btn-ai-generate">Jelaskan dengan AI</button>
             </div>
@@ -724,10 +724,13 @@ aiGenerateBtn.addEventListener('click', async () => {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || document.querySelector('input[name="_token"]')?.value || '',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json'
             },
             body: JSON.stringify({})
         });
+        
+        const contentType = res.headers.get('Content-Type');
         const data = await res.json();
         aiNarrative.classList.remove('loading');
 
@@ -735,7 +738,7 @@ aiGenerateBtn.addEventListener('click', async () => {
             aiNarrative.innerHTML = data.narrative;
         } else {
             aiNarrative.classList.add('error');
-            aiNarrative.textContent = data.narrative || 'Gagal memuat insight AI.';
+            aiNarrative.textContent = data.narrative || data.message || 'Gagal memuat insight AI.';
         }
     } catch (e) {
         aiNarrative.classList.remove('loading');

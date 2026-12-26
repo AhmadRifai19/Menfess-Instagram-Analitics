@@ -21,7 +21,7 @@ pub struct AiInsightResponse {
 }
 
 const GROQ_ENDPOINT: &str = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL: &str = "llama-3.1-8b-instant";
+const GROQ_MODEL: &str = "openai/gpt-oss-120b";
 
 fn build_system_prompt() -> String {
     "Kamu adalah analis data media sosial berbahasa Indonesia. Tugasmu adalah menjelaskan tren opini publik dari sebuah komunitas Instagram (menfess kampus) berdasarkan statistik yang diberikan (sentiment, topik, kata kunci, kutipan teks positif/negatif).\n\nAturan:\n1. Tulis 1-2 paragraf narasi dalam bahasa Indonesia yang mudah dipahami orang awam (gaya seperti ringkasan berita atau presentasi, bukan daftar teknis).\n2. Jelaskan apa yang sedang dirasakan/dikatakan masyarakat: topik dominan, suasana hati (sentimen), dan alasan di baliknya berdasarkan kutipan.\n3. Sebutkan kata kunci utama dan topik apa yang paling banyak dibicarakan.\n4. Jika ada sentimen negatif yang kuat, jelaskan apa yang sedang membuat warga kecewa/mengkritik (misal fasilitas, akademik).\n5. Jangan membuat klaim yang tidak didukung data. Jika datanya sedikit, sebutkan hal itu.\n6. Panjang total maksimal 200 kata. Gunakan kalimat pendek dan jelas.\n7. Hindari jargon teknis. Gunakan bahasa kasual-formal yang sopan."
