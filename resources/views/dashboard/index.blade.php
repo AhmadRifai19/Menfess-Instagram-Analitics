@@ -764,6 +764,16 @@ aiGenerateBtn.addEventListener('click', async () => {
     }
 });
 
+// Auto-generate AI insight on page load if narrative is placeholder
+function autoGenerateAiInsight() {
+    const placeholder = 'Klik tombol di atas untuk mendapatkan penjelasan naratif';
+    if (aiNarrative.innerHTML.trim().startsWith(placeholder)) {
+        aiGenerateBtn.click();
+    }
+}
+
+window.addEventListener('load', autoGenerateAiInsight);
+
 // Render everything
 renderDonut();
 renderFeed();
