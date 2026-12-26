@@ -357,6 +357,17 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Sentiment Trend Line Chart -->
+                <div class="panel panel-pad">
+                    <div class="panel-title">Tren Harian <span class="muted">sentimen</span></div>
+                    <div id="trendChart" style="height:140px; position:relative; background:#0f0f12; border-radius:8px; border:1px solid #27272A; overflow:hidden;"></div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.7rem; color:var(--muted); margin-top:8px;">
+                        <span><i style="background:#34D399"></i>Pos</span>
+                        <span><i style="background:#94A3B8"></i>Net</span>
+                        <span><i style="background:#FB7185"></i>Neg</span>
+                    </div>
+                </div>
             </aside>
 
             <!-- RIGHT PANEL: Social Feed Stream -->
@@ -774,10 +785,78 @@ function autoGenerateAiInsight() {
 
 window.addEventListener('load', autoGenerateAiInsight);
 
+// Sentiment trend line chart (SVG, no library)
+@php
+    $latestTrend = $analyses->isNotEmpty() ? ($analyses->first()->result['sentiment_trend'] ?? []) : [];
+@endphp
+const TREND_DATA = @json($latestTrend);
+
+function renderTrendChart() {
+    const wrap = document.getElementById('trendChart');
+    const W = wrap.offsetWidth || 300;
+    const H = 140;
+    const pad = 12;
+    const svgNS = 'http://www.w3.org/2000/svg';
+
+    if (!TREND_DATA || TREND_DATA.length === 0) {
+        wrap.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#52525b;font-size:0.75rem;">Tidak ada data tren</div>';
+        return;
+    }
+
+    const maxVal = Math.max(...TREND_DATA.flatMap(d => [d.positive, d.neutral, d.negative]), 1);
+    const xStep = (W - pad * 2) / Math.max(TREND_DATA.length - 1, 1);
+    const yScale = v => H - pad - (v / maxVal) * (H - pad * 2);
+
+    const series = [
+        { key: 'positive', color: '#34D399' },
+        { key: 'neutral', color: '#94A3B8' },
+        { key: 'negative', color: '#FB7185' },
+    ];
+
+    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="${svgNS}">`;
+
+    // Grid lines
+    for (let i = 0; i <= 3; i++) {
+        const gy = pad + (H - pad * 2) * (i / 3);
+        svg += `<line x1="${pad}" y1="${gy}" x2="${W - pad}" y2="${gy}" stroke="#27272A" stroke-width="1"/>`;
+    }
+
+    // Lines per series
+    series.forEach(s => {
+        let pathD = '';
+        TREND_DATA.forEach((d, idx) => {
+            const x = pad + idx * xStep;
+            const y = yScale(d[s.key] || 0);
+            pathD += (idx === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+        });
+        svg += `<path d="${pathD}" fill="none" stroke="${s.color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
+
+        // Dots
+        TREND_DATA.forEach((d, idx) => {
+            const x = pad + idx * xStep;
+            const y = yScale(d[s.key] || 0);
+            svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${s.color}"/>`;
+        });
+    });
+
+    // X labels (first, middle, last dates)
+    const showIdx = new Set([0, Math.floor(TREND_DATA.length / 2), TREND_DATA.length - 1]);
+    TREND_DATA.forEach((d, idx) => {
+        if (!showIdx.has(idx) || TREND_DATA.length <= 3) return;
+        const x = pad + idx * xStep;
+        const label = (d.date || '').slice(5);
+        svg += `<text x="${x.toFixed(1)}" y="${H - 3}" fill="#71717A" font-size="9" font-family="JetBrains Mono, monospace" text-anchor="${idx === 0 ? 'start' : idx === TREND_DATA.length - 1 ? 'end' : 'middle'}">${label}</text>`;
+    });
+
+    svg += '</svg>';
+    wrap.innerHTML = svg;
+}
+
 // Render everything
 renderDonut();
 renderFeed();
 renderTopicChart();
+renderTrendChart();
 </script>
 @endpush
 @endsection
