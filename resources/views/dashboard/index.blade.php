@@ -313,6 +313,29 @@
             $negPct = (($latestSentiment['negative'] ?? 0) / $totalSent) * 100;
         @endphp
 
+        <!-- Sentiment Trend Line Chart (FULL-WIDE, spans entire dashboard width) -->
+        <div class="panel panel-pad" style="margin-bottom: 20px; position: relative;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <div>
+                    <div class="panel-title" style="margin-bottom:2px;">Tren Harian Sentimen</div>
+                    <div style="font-size:0.75rem; color:var(--muted);">Setiap titik = jumlah teks (post + komentar) per sentimen pada tanggal tersebut. Hover titik untuk detail lengkap.</div>
+                </div>
+                <div style="display:flex; gap:16px; font-size:0.75rem; color:var(--muted); flex-wrap:wrap;">
+                    <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#34D399;display:inline-block;"></i> Positif</span>
+                    <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#94A3B8;display:inline-block;"></i> Netral</span>
+                    <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#FB7185;display:inline-block;"></i> Negatif</span>
+                </div>
+            </div>
+            <div id="trendChart" style="height:220px; width:100%; position:relative; background:#0f0f12; border-radius:8px; border:1px solid #27272A; overflow:hidden;"></div>
+            <div style="margin-top:8px; font-size:0.7rem; color:#52525b; display:flex; gap:16px; flex-wrap:wrap;">
+                <span>📅 Sumbu X = Tanggal (hari)</span>
+                <span>📊 Sumbu Y = Jumlah teks harian</span>
+                <span>● Setiap titik = volume teks untuk 1 sentimen pada hari tersebut</span>
+                <span>🔴 Garis putus-putus = garis bantu hover</span>
+            </div>
+            <div id="trendTooltip" style="position:absolute; display:none; background:#18181b; border:1px solid #3f3f46; padding:8px 12px; border-radius:6px; font-size:0.75rem; color:#f4f4f5; pointer-events:none; z-index:50; box-shadow:0 4px 12px rgba(0,0,0,0.5);"></div>
+        </div>
+
         <div class="split">
             <!-- LEFT PANEL: Overview & Controls -->
             <aside class="left-panel" style="display:flex; flex-direction:column; gap:16px;">
@@ -362,23 +385,6 @@
 
             <!-- RIGHT PANEL: Social Feed Stream -->
             <main class="feed-panel">
-                <!-- Sentiment Trend Line Chart (Full-Wide & Interactive) -->
-                <div class="panel panel-pad" style="margin-bottom: 20px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                        <div>
-                            <div class="panel-title" style="margin-bottom:2px;">Tren Harian Sentimen</div>
-                            <div style="font-size:0.75rem; color:var(--muted);">Grafik perkembangan volume harian (Positif, Netral, Negatif). Hover titik untuk detail.</div>
-                        </div>
-                        <div style="display:flex; gap:16px; font-size:0.75rem; color:var(--muted);">
-                            <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#34D399;display:inline-block;"></i> Positif</span>
-                            <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#94A3B8;display:inline-block;"></i> Netral</span>
-                            <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#FB7185;display:inline-block;"></i> Negatif</span>
-                        </div>
-                    </div>
-                    <div id="trendChart" style="height:200px; position:relative; background:#0f0f12; border-radius:8px; border:1px solid #27272A; overflow:hidden;"></div>
-                    <div id="trendTooltip" style="position:absolute; display:none; background:#18181b; border:1px solid #3f3f46; padding:8px 12px; border-radius:6px; font-size:0.75rem; color:#f4f4f5; pointer-events:none; z-index:50; box-shadow:0 4px 12px rgba(0,0,0,0.5);"></div>
-                </div>
-
                 <div class="feed-section">
                     <div class="feed-header">
                         <div>
@@ -884,9 +890,13 @@ document.getElementById('exportReportBtn').addEventListener('click', () => {
 function renderTrendChart() {
     const wrap = document.getElementById('trendChart');
     const tooltip = document.getElementById('trendTooltip');
-    const W = wrap.offsetWidth || 700;
-    const H = 200;
-    const pad = 24;
+    if (!wrap) return;
+
+    // Use the panel's full width (parent .panel div) so the chart is truly full-wide
+    const panelEl = wrap.parentElement;
+    const W = Math.max(panelEl.offsetWidth || 900, 600);
+    const H = 220;
+    const pad = { top: 16, right: 16, bottom: 36, left: 40 };
     const svgNS = 'http://www.w3.org/2000/svg';
 
     if (!TREND_DATA || TREND_DATA.length === 0) {
@@ -895,59 +905,73 @@ function renderTrendChart() {
     }
 
     const maxVal = Math.max(...TREND_DATA.flatMap(d => [d.positive, d.neutral, d.negative]), 1);
-    const xStep = (W - pad * 2) / Math.max(TREND_DATA.length - 1, 1);
-    const yScale = v => H - pad - (v / maxVal) * (H - pad * 2);
+    const innerW = W - pad.left - pad.right;
+    const innerH = H - pad.top - pad.bottom;
+    const xStep = TREND_DATA.length > 1 ? innerW / (TREND_DATA.length - 1) : 0;
+    const xScale = idx => pad.left + (TREND_DATA.length > 1 ? idx * xStep : innerW / 2);
+    const yScale = v => pad.top + innerH - (v / maxVal) * innerH;
 
     const series = [
         { key: 'positive', label: 'Positif', color: '#34D399' },
-        { key: 'neutral', label: 'Netral', color: '#94A3B8' },
+        { key: 'neutral',  label: 'Netral',  color: '#94A3B8' },
         { key: 'negative', label: 'Negatif', color: '#FB7185' },
     ];
 
-    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="${svgNS}">`;
+    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="${svgNS}" style="display:block;">`;
 
-    // Grid lines & Y axis labels
+    // Horizontal grid lines & Y axis labels
     for (let i = 0; i <= 4; i++) {
         const val = Math.round(maxVal * (1 - i / 4));
-        const gy = pad + (H - pad * 2) * (i / 4);
-        svg += `<line x1="${pad}" y1="${gy}" x2="${W - pad}" y2="${gy}" stroke="#27272A" stroke-width="1" stroke-dasharray="3 3"/>`;
-        svg += `<text x="${pad - 6}" y="${gy + 3}" fill="#52525b" font-size="9" font-family="JetBrains Mono, monospace" text-anchor="end">${val}</text>`;
+        const gy = pad.top + (innerH * i) / 4;
+        svg += `<line x1="${pad.left}" y1="${gy}" x2="${W - pad.right}" y2="${gy}" stroke="#27272A" stroke-width="1" stroke-dasharray="3 3"/>`;
+        svg += `<text x="${pad.left - 6}" y="${gy + 3.5}" fill="#52525b" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">${val}</text>`;
     }
 
-    // X axis labels (all dates or evenly spaced)
+    // Y axis label
+    svg += `<text x="10" y="${H / 2}" fill="#52525b" font-size="9" font-family="Inter, sans-serif" text-anchor="middle" transform="rotate(-90 10 ${H / 2})">Jumlah teks</text>`;
+
+    // X axis date labels (show all, but skip if too dense)
+    const labelStep = TREND_DATA.length <= 14 ? 1 : Math.ceil(TREND_DATA.length / 10);
     TREND_DATA.forEach((d, idx) => {
-        const x = pad + idx * xStep;
-        const label = (d.date || '').slice(5);
-        svg += `<text x="${x.toFixed(1)}" y="${H - 6}" fill="#71717A" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">${label}</text>`;
+        if (idx % labelStep !== 0 && idx !== TREND_DATA.length - 1) return;
+        const x = xScale(idx);
+        const label = (d.date || '').slice(5); // "MM-DD"
+        svg += `<text x="${x.toFixed(1)}" y="${H - 8}" fill="#a1a1aa" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">${label}</text>`;
     });
 
-    // Lines & Area fills
+    // X axis label
+    svg += `<text x="${W / 2}" y="${H - 2}" fill="#52525b" font-size="9" font-family="Inter, sans-serif" text-anchor="middle">Tanggal</text>`;
+
+    // Line paths
     series.forEach(s => {
         let pathD = '';
         TREND_DATA.forEach((d, idx) => {
-            const x = pad + idx * xStep;
+            const x = xScale(idx);
             const y = yScale(d[s.key] || 0);
             pathD += (idx === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
         });
-        svg += `<path d="${pathD}" fill="none" stroke="${s.color}" stroke="url(#glow-${s.key})" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+        svg += `<path d="${pathD}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
     });
 
-    // Interactive hover points & hit areas
+    // Vertical hover guides (one per date)
     TREND_DATA.forEach((d, idx) => {
-        const x = pad + idx * xStep;
-        // Vertical hover line guide
-        svg += `<line class="hover-guide" data-idx="${idx}" x1="${x.toFixed(1)}" y1="${pad}" x2="${x.toFixed(1)}" y2="${H - pad}" stroke="#3f3f46" stroke-width="1" stroke-dasharray="2 2" opacity="0" style="transition:opacity 0.2s;"/>`;
-        
+        const x = xScale(idx);
+        svg += `<line class="hover-guide" data-idx="${idx}" x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${H - pad.bottom}" stroke="#52525b" stroke-width="1" stroke-dasharray="2 2" opacity="0" style="transition:opacity 0.15s;"/>`;
+    });
+
+    // Data dots
+    TREND_DATA.forEach((d, idx) => {
+        const x = xScale(idx);
         series.forEach((s, sIdx) => {
             const y = yScale(d[s.key] || 0);
-            svg += `<circle class="trend-dot" data-idx="${idx}" data-sidx="${sIdx}" data-date="${d.date}" data-series="${s.label}" data-val="${d[s.key] || 0}" data-color="${s.color}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${s.color}" stroke="#18181b" stroke-width="1.5" style="cursor:pointer; transition:r 0.2s;"/>`;
+            svg += `<circle class="trend-dot" data-idx="${idx}" data-sidx="${sIdx}" data-date="${d.date}" data-series="${s.label}" data-val="${d[s.key] || 0}" data-color="${s.color}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${s.color}" stroke="#0f0f12" stroke-width="1.5" style="cursor:pointer; transition:r 0.15s;"/>`;
         });
     });
 
     svg += '</svg>';
     wrap.innerHTML = svg;
 
-    // Interactivity: tooltip on hover dots & guides
+    // Interactivity
     const dots = wrap.querySelectorAll('.trend-dot');
     const guides = wrap.querySelectorAll('.hover-guide');
 
@@ -956,40 +980,42 @@ function renderTrendChart() {
             const idx = parseInt(dot.getAttribute('data-idx'));
             const sIdx = parseInt(dot.getAttribute('data-sidx'));
             const date = dot.getAttribute('data-date');
-            const seriesName = dot.getAttribute('data-series');
-            const val = dot.getAttribute('data-val');
-            const color = dot.getAttribute('data-color');
 
             dot.setAttribute('r', '7');
             guides.forEach(g => {
                 if (parseInt(g.getAttribute('data-idx')) === idx) g.style.opacity = '1';
             });
 
-            // Show all 3 sentiment values for the hovered date
             const dayData = TREND_DATA[idx];
             tooltip.style.display = 'block';
             tooltip.innerHTML = `
-                <div style="font-weight:600; margin-bottom:4px; color:#a1a1aa;">📅 ${date}</div>
+                <div style="font-weight:600; margin-bottom:6px; color:#a1a1aa; font-size:0.8rem;">📅 ${date}</div>
                 ${series.map((s, i) => `
-                    <div style="display:flex; align-items:center; gap:6px; ${i === sIdx ? 'font-weight:600;' : ''}">
-                        <span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block;"></span>
-                        <span>${s.label}: <strong style="color:${i === sIdx ? s.color : '#fff'};">${dayData[s.key] || 0} teks</strong></span>
+                    <div style="display:flex; align-items:center; gap:8px; padding:2px 0; ${i === sIdx ? 'font-weight:600;' : ''}">
+                        <span style="width:10px;height:10px;border-radius:50%;background:${s.color};display:inline-block;flex-shrink:0;"></span>
+                        <span style="min-width:44px;">${s.label}</span>
+                        <span style="font-family:'JetBrains Mono',monospace; color:${i === sIdx ? s.color : '#f4f4f5'}; font-weight:600;">${dayData[s.key] || 0} teks</span>
                     </div>
                 `).join('')}
-                <div style="font-size:0.65rem; color:#52525b; margin-top:4px; border-top:1px solid #27272A; padding-top:4px;">Titik warna = sentimen dominan hari itu</div>
+                <div style="font-size:0.65rem; color:#52525b; margin-top:6px; border-top:1px solid #27272A; padding-top:6px; max-width:180px;">
+                    Setiap titik = jumlah teks <strong>ber-sentimen tersebut</strong> yang ditemukan pada tanggal ini.
+                </div>
             `;
         });
 
         dot.addEventListener('mousemove', (e) => {
-            const rect = wrap.getBoundingClientRect();
-            const x = e.clientX - rect.left + 12;
-            const y = e.clientY - rect.top - 40;
+            const rect = panelEl.getBoundingClientRect();
+            let x = e.clientX - rect.left + 14;
+            let y = e.clientY - rect.top - 20;
+            // Keep tooltip inside panel
+            const ttW = 200;
+            if (x + ttW > panelEl.offsetWidth) x = x - ttW - 28;
             tooltip.style.left = x + 'px';
             tooltip.style.top = y + 'px';
         });
 
         dot.addEventListener('mouseleave', () => {
-            dot.setAttribute('r', '4.5');
+            dot.setAttribute('r', '4');
             guides.forEach(g => g.style.opacity = '0');
             tooltip.style.display = 'none';
         });
