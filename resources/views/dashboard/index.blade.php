@@ -113,6 +113,7 @@
         color: #FDA4AF;
     }
     .left-panel { display:flex; flex-direction:column; gap:14px; height: 100%; }
+    .left-panel > .panel:last-child { flex: 1; display:flex; flex-direction:column; }
 
     /* Panel & padding untuk konsistensi UI */
     .panel { background: #111114; border: 1px solid #3f3f46; border-radius: 1rem; }
@@ -353,7 +354,7 @@
                 <!-- Donut Chart -->
                 <div class="panel panel-pad">
                     <div class="panel-title">Distribusi <span class="muted">klik segmen untuk filter</span></div>
-                    <div class="donut-wrap" id="sentimentDonutWrap" style="height: 180px;">
+                    <div class="donut-wrap" id="sentimentDonutWrap" style="height: auto; flex: 1; min-height: 140px;">
                         <div class="donut-center">
                             <div class="num mono">{{ number_format($totalSent) }}</div>
                             <div class="lbl">Total Teks</div>
