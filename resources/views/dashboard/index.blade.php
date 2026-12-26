@@ -125,7 +125,7 @@
     .pulse-bar { width: 100%; height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: #1f1f23; }
     .pulse-seg { height: 100%; }
     .pulse-legend { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; font-size: 0.75rem; color: var(--muted); }
-    .pulse-legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+    .pulse-legend .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
 
     .donut-wrap { position: relative; height: 200px; display: flex; align-items: center; justify-content: center; }
     .donut-wrap svg path { transition: opacity 0.2s ease; }
@@ -313,29 +313,6 @@
             $negPct = (($latestSentiment['negative'] ?? 0) / $totalSent) * 100;
         @endphp
 
-        <!-- Sentiment Trend Line Chart (FULL-WIDE, spans entire dashboard width) -->
-        <div class="panel panel-pad" style="margin-bottom: 20px; position: relative;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-                <div>
-                    <div class="panel-title" style="margin-bottom:2px;">Tren Harian Sentimen</div>
-                    <div style="font-size:0.75rem; color:var(--muted);">Setiap titik = jumlah teks (post + komentar) per sentimen pada tanggal tersebut. Hover titik untuk detail lengkap.</div>
-                </div>
-                <div style="display:flex; gap:16px; font-size:0.75rem; color:var(--muted); flex-wrap:wrap;">
-                    <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#34D399;display:inline-block;"></i> Positif</span>
-                    <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#94A3B8;display:inline-block;"></i> Netral</span>
-                    <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#FB7185;display:inline-block;"></i> Negatif</span>
-                </div>
-            </div>
-            <div id="trendChart" style="height:220px; width:100%; position:relative; background:#0f0f12; border-radius:8px; border:1px solid #27272A; overflow:hidden;"></div>
-            <div style="margin-top:8px; font-size:0.7rem; color:#52525b; display:flex; gap:16px; flex-wrap:wrap;">
-                <span>📅 Sumbu X = Tanggal (hari)</span>
-                <span>📊 Sumbu Y = Jumlah teks harian</span>
-                <span>● Setiap titik = volume teks untuk 1 sentimen pada hari tersebut</span>
-                <span>🔴 Garis putus-putus = garis bantu hover</span>
-            </div>
-            <div id="trendTooltip" style="position:absolute; display:none; background:#18181b; border:1px solid #3f3f46; padding:8px 12px; border-radius:6px; font-size:0.75rem; color:#f4f4f5; pointer-events:none; z-index:50; box-shadow:0 4px 12px rgba(0,0,0,0.5);"></div>
-        </div>
-
         <div class="split">
             <!-- LEFT PANEL: Overview & Controls -->
             <aside class="left-panel" style="display:flex; flex-direction:column; gap:16px;">
@@ -364,10 +341,11 @@
                         <div class="pulse-seg" style="width:{{ $negPct }}%; background: #FB7185;"></div>
                     </div>
                     <div class="pulse-legend">
-                        <span><i style="background:#34D399"></i>{{ number_format($latestSentiment['positive'] ?? 0) }} pos</span>
-                        <span><i style="background:#94A3B8"></i>{{ number_format($latestSentiment['neutral'] ?? 0) }} net</span>
-                        <span><i style="background:#FB7185"></i>{{ number_format($latestSentiment['negative'] ?? 0) }} neg</span>
+                        <span><span class="dot" style="background:#34D399;"></span>{{ number_format($latestSentiment['positive'] ?? 0) }} pos</span>
+                        <span><span class="dot" style="background:#94A3B8;"></span>{{ number_format($latestSentiment['neutral'] ?? 0) }} net</span>
+                        <span><span class="dot" style="background:#FB7185;"></span>{{ number_format($latestSentiment['negative'] ?? 0) }} neg</span>
                     </div>
+                    <div style="font-size:0.7rem; color:#52525b; margin-top:8px;">📊 <strong>Distribusi:</strong> Proporsi semua teks per kategori sentimen. Semakin lebar segmen, semakin banyak teks dalam kategori tersebut.</div>
                 </div>
 
                 <!-- Donut Chart -->
@@ -379,6 +357,7 @@
                             <div class="lbl">Total Teks</div>
                         </div>
                     </div>
+                    <div style="font-size:0.7rem; color:#52525b; margin-top:8px;">🍩 <strong>Segmen donut = proporsi sentimen.</strong> Klik segmen warna pada donut untuk langsung memfilter daftar feed.</div>
                 </div>
 
             </aside>
@@ -407,6 +386,29 @@
                     </div>
                 </div>
             </main>
+        </div>
+
+        <!-- Sentiment Trend Line Chart (FULL-WIDE, spans entire dashboard width) -->
+        <div class="panel panel-pad" style="margin-bottom: 20px; position: relative;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <div>
+                    <div class="panel-title" style="margin-bottom:2px;">📈 Tren Harian Sentimen</div>
+                    <div style="font-size:0.75rem; color:var(--muted);">Setiap titik = jumlah teks (post + komentar) per sentimen pada tanggal tersebut. Hover titik untuk detail lengkap.</div>
+                </div>
+                <div style="display:flex; gap:16px; font-size:0.75rem; color:var(--muted); flex-wrap:wrap;">
+                    <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#34D399;display:inline-block;"></span> Positif</span>
+                    <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#94A3B8;display:inline-block;"></span> Netral</span>
+                    <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#FB7185;display:inline-block;"></span> Negatif</span>
+                </div>
+            </div>
+            <div id="trendChart" style="height:220px; width:100%; position:relative; background:#0f0f12; border-radius:8px; border:1px solid #27272A; overflow:hidden;"></div>
+            <div style="margin-top:8px; font-size:0.7rem; color:#52525b; display:flex; gap:16px; flex-wrap:wrap;">
+                <span>📅 Sumbu X = Tanggal</span>
+                <span>📊 Sumbu Y = Jumlah teks harian</span>
+                <span>● Titik = volume teks 1 sentimen pada hari itu</span>
+                <span>┄ Garis putus-putus = garis bantu saat hover</span>
+            </div>
+            <div id="trendTooltip" style="position:absolute; display:none; background:#18181b; border:1px solid #3f3f46; padding:8px 12px; border-radius:6px; font-size:0.75rem; color:#f4f4f5; pointer-events:none; z-index:50; box-shadow:0 4px 12px rgba(0,0,0,0.5);"></div>
         </div>
 
         <!-- AI Insight: Penjelasan naratif dari Groq API -->
