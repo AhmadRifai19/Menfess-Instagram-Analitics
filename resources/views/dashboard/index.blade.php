@@ -112,7 +112,7 @@
         background: rgba(244,63,94,0.05);
         color: #FDA4AF;
     }
-    .left-panel { display:flex; flex-direction:column; gap:14px; justify-content: space-between; height: 100%; }
+    .left-panel { display:flex; flex-direction:column; gap:14px; height: 100%; }
 
     /* Panel & padding untuk konsistensi UI */
     .panel { background: #111114; border: 1px solid #3f3f46; border-radius: 1rem; }
