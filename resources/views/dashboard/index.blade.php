@@ -389,7 +389,10 @@
                     🤖 Insight AI
                     <span class="badge">gpt-oss-120b</span>
                 </div>
-                <button id="aiGenerateBtn" class="btn-ai-generate">Jelaskan dengan AI</button>
+                <div style="display:flex; gap:8px;">
+                    <button id="aiCopyBtn" class="btn-ai-generate" style="background:#27272A; border-color:#3f3f46; display:none;" title="Salin Narasi">📋 Salin</button>
+                    <button id="aiGenerateBtn" class="btn-ai-generate">Jelaskan dengan AI</button>
+                </div>
             </div>
             <div id="aiNarrative" class="ai-narrative">
                 Klik tombol di atas untuk mendapatkan penjelasan naratif dari hasil analisis. AI akan merangkum sentimen, topik utama, dan kutipan teks dalam bahasa yang mudah dipahami.
@@ -710,7 +713,17 @@ const TOPIC_LABELS = {
 
 // AI Insight button
 const aiGenerateBtn = document.getElementById('aiGenerateBtn');
+const aiCopyBtn = document.getElementById('aiCopyBtn');
 const aiNarrative = document.getElementById('aiNarrative');
+
+aiCopyBtn.addEventListener('click', () => {
+    const text = aiNarrative.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        const orig = aiCopyBtn.textContent;
+        aiCopyBtn.textContent = '✓ Tersalin!';
+        setTimeout(() => aiCopyBtn.textContent = orig, 2000);
+    });
+});
 
 aiGenerateBtn.addEventListener('click', async () => {
     aiGenerateBtn.disabled = true;
@@ -736,6 +749,7 @@ aiGenerateBtn.addEventListener('click', async () => {
 
         if (data.status === 'success' && data.narrative) {
             aiNarrative.innerHTML = data.narrative;
+            aiCopyBtn.style.display = 'flex';
         } else {
             aiNarrative.classList.add('error');
             aiNarrative.textContent = data.narrative || data.message || 'Gagal memuat insight AI.';
