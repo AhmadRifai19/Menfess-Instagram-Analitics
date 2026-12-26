@@ -11,7 +11,7 @@
         --neg-bg: rgba(244,63,94,0.16);
         --neg-border: rgba(244,63,94,0.35);
     }
-    .split { display:grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 20px; }
+    .split { display:grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
     @media (max-width: 1024px) { .split { grid-template-columns: 1fr; } }
 
     .three-col-layout {
@@ -213,6 +213,7 @@
         display: flex;
         flex-direction: column;
         min-height: 0;
+        height: 100%;
         max-height: 90vh;
     }
     .feed-section {
@@ -222,10 +223,10 @@
         flex: 1;
     }
     .feed-scroll-container {
-        max-height: 60vh;
         overflow-y: auto;
         padding-right: 4px;
         flex: 1;
+        min-height: 0;
     }
     .feed-scroll-container::-webkit-scrollbar {
         width: 8px;
