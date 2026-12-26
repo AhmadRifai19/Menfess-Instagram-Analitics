@@ -359,14 +359,20 @@
                 </div>
 
                 <!-- Sentiment Trend Line Chart -->
-                <div class="panel panel-pad">
-                    <div class="panel-title">Tren Harian <span class="muted">sentimen</span></div>
-                    <div id="trendChart" style="height:140px; position:relative; background:#0f0f12; border-radius:8px; border:1px solid #27272A; overflow:hidden;"></div>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.7rem; color:var(--muted); margin-top:8px;">
-                        <span><i style="background:#34D399"></i>Pos</span>
-                        <span><i style="background:#94A3B8"></i>Net</span>
-                        <span><i style="background:#FB7185"></i>Neg</span>
+                <div class="panel panel-pad" style="margin-bottom: 20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <div>
+                            <div class="panel-title" style="margin-bottom:2px;">Tren Harian Sentimen</div>
+                            <div style="font-size:0.75rem; color:var(--muted);">Grafik perkembangan volume harian (Positif, Netral, Negatif). Hover titik untuk detail.</div>
+                        </div>
+                        <div style="display:flex; gap:16px; font-size:0.75rem; color:var(--muted);">
+                            <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#34D399;display:inline-block;"></i> Positif</span>
+                            <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#94A3B8;display:inline-block;"></i> Netral</span>
+                            <span style="display:flex; align-items:center; gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:#FB7185;display:inline-block;"></i> Negatif</span>
+                        </div>
                     </div>
+                    <div id="trendChart" style="height:200px; position:relative; background:#0f0f12; border-radius:8px; border:1px solid #27272A; overflow:hidden;"></div>
+                    <div id="trendTooltip" style="position:absolute; display:none; background:#18181b; border:1px solid #3f3f46; padding:8px 12px; border-radius:6px; font-size:0.75rem; color:#f4f4f5; pointer-events:none; z-index:50; box-shadow:0 4px 12px rgba(0,0,0,0.5);"></div>
                 </div>
             </aside>
 
@@ -803,11 +809,19 @@ document.getElementById('exportReportBtn').addEventListener('click', () => {
     const allTexts = result.all_texts || [];
     const aiNarrative = document.getElementById('aiNarrative')?.innerText || '';
 
-    const win = window.open('', '_blank', 'width=800,height=900');
-    win.document.write(`
+    const pos = sentiment.positive || 0;
+    const neu = sentiment.neutral || 0;
+    const neg = sentiment.negative || 0;
+    const totalS = Math.max(1, pos + neu + neg);
+    const pct = v => (v / totalS * 100).toFixed(1);
+    const topKw = result.top_keywords || [];
+    const topPos = result.top_positive_texts || [];
+    const topNeg = result.top_negative_texts || [];
+
+    const reportHtml = `
         <html>
         <head>
-            <title>Laporan Analisis - ${latest.dataset_name}</title>
+            <title>Laporan Analisis - ${latest.dataset_name || 'Menfess'}</title>
             <style>
                 body { font-family: 'Inter', system-ui, sans-serif; color: #0a0a0a; background: #fff; padding: 2rem; line-height: 1.6; }
                 h1 { border-bottom: 2px solid #0a0a0a; padding-bottom: 0.5rem; }
@@ -821,54 +835,57 @@ document.getElementById('exportReportBtn').addEventListener('click', () => {
                 .kws { display: flex; flex-wrap: wrap; gap: 6px; }
                 .kws span { background: #f0f0f0; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; }
                 @media print { .no-print { display: none; } }
-            </style>
-        </head>
+            <\/style>
+        <\/head>
         <body>
             <div class="no-print" style="margin-bottom:1rem;">
                 <button onclick="window.print()" style="padding:8px 16px; border-radius:6px; border:1px solid #0a0a0a; background:#0a0a0a; color:#fff; cursor:pointer;">🖨 Print / Save PDF</button>
             </div>
             <h1>📊 Laporan Analisis Menfess</h1>
-            <p style="color:#555;">Dataset: <strong>${latest.dataset_name}</strong> • ${latest.created_at}</p>
-            ${aiNarrative ? '<div style="background:#FFF8F0; border-left:4px solid #F97316; padding:1rem; margin:1rem 0;"><strong>🤖 Insight AI:</strong><br>' + aiNarrative.replace(/\n/g, '<br>') + '</div>' : ''}
+            <p style="color:#555;">Dataset: <strong>${latest.dataset_name || ''}</strong> • ${latest.created_at || ''}</p>
+            ${aiNarrative ? '<div style="background:#FFF8F0; border-left:4px solid #F97316; padding:1rem; margin:1rem; "><strong>🤖 Insight AI:</strong><br>' + aiNarrative.replace(/\n/g, '<br>') + '</div>' : ''}
             <div class="stat-grid">
-                <div class="stat-box"><div class="num">${summary.total_posts ?? 0}</div><div class="lbl">Posts</div></div>
-                <div class="stat-box"><div class="num">${summary.total_comments ?? 0}</div><div class="lbl">Comments</div></div>
-                <div class="stat-box"><div class="num">${summary.total_likes ?? 0}</div><div class="lbl">Total Likes</div></div>
-                <div class="stat-box"><div class="num">${summary.avg_engagement_rate ?? 0}%</div><div class="lbl">Engagement</div></div>
+                <div class="stat-box"><div class="num">${summary.total_posts || 0}</div><div class="lbl">Posts</div></div>
+                <div class="stat-box"><div class="num">${summary.total_comments || 0}</div><div class="lbl">Comments</div></div>
+                <div class="stat-box"><div class="num">${summary.total_likes || 0}</div><div class="lbl">Total Likes</div></div>
+                <div class="stat-box"><div class="num">${summary.avg_engagement_rate || 0}%</div><div class="lbl">Engagement</div></div>
             </div>
             <h2>Sentiment Analysis</h2>
             <div class="sentiment-bar">
-                <div style="width:${((sentiment.positive ?? 0) / Math.max(1, (sentiment.positive ?? 0)+(sentiment.neutral ?? 0)+(sentiment.negative ?? 0))) * 100}%; background:#10B981; min-width:32px;">${sentiment.positive ?? 0}</div>
-                <div style="width:${((sentiment.neutral ?? 0) / Math.max(1, (sentiment.positive ?? 0)+(sentiment.neutral ?? 0)+(sentiment.negative ?? 0))) * 100}%; background:#94A3B8; min-width:32px;">${sentiment.neutral ?? 0}</div>
-                <div style="width:${((sentiment.negative ?? 0) / Math.max(1, (sentiment.positive ?? 0)+(sentiment.neutral ?? 0)+(sentiment.negative ?? 0))) * 100}%; background:#F43F5E; min-width:32px;">${sentiment.negative ?? 0}</div>
+                <div style="width:${pct(pos)}%; background:#10B981; min-width:32px;">${pos}</div>
+                <div style="width:${pct(neu)}%; background:#94A3B8; min-width:32px;">${neu}</div>
+                <div style="width:${pct(neg)}%; background:#F43F5E; min-width:32px;">${neg}</div>
             </div>
-            <p><strong>Positif:</strong> ${sentiment.positive ?? 0} • <strong>Netral:</strong> ${sentiment.neutral ?? 0} • <strong>Negatif:</strong> ${sentiment.negative ?? 0}</p>
+            <p><strong>Positif:</strong> ${pos} • <strong>Netral:</strong> ${neu} • <strong>Negatif:</strong> ${neg}</p>
             <h2>Top Keywords</h2>
             <div class="kws">
-                ${(result.top_keywords ?? []).map(k => `<span>${k.word} <strong>(${k.count})</strong></span>`).join('')}
+                ${topKw.map(k => `<span>${k.word || ''} <strong>(${k.count || 0})</strong></span>`).join('')}
             </div>
             <h2>Top Positive Quotes</h2>
             <ul>
-                ${(result.top_positive_texts ?? []).map(t => `<li>✅ ${t.text} <em>(skor ${t.score})</em></li>`).join('')}
+                ${topPos.map(t => `<li>✅ ${t.text || ''} <em>(skor ${t.score || 0})</em></li>`).join('')}
             </ul>
             <h2>Top Negative Quotes</h2>
             <ul>
-                ${(result.top_negative_texts ?? []).map(t => `<li>❌ ${t.text} <em>(skor ${t.score})</em></li>`).join('')}
+                ${topNeg.map(t => `<li>❌ ${t.text || ''} <em>(skor ${t.score || 0})</em></li>`).join('')}
             </ul>
             <p style="color:#888; font-size:0.8rem; margin-top:2rem; border-top:1px solid #ddd; padding-top:1rem;">
                 Dilakukan otomatis oleh <strong>Menfess Inspector</strong> • ${new Date().toLocaleString('id-ID')}
             </p>
-        </body>
-        </html>
-    `);
+        <\/body>
+        <\/html>
+    `;
+    const win = window.open('', '_blank', 'width=800,height=900');
+    win.document.write(reportHtml);
     win.document.close();
 });
 
 function renderTrendChart() {
     const wrap = document.getElementById('trendChart');
-    const W = wrap.offsetWidth || 300;
-    const H = 140;
-    const pad = 12;
+    const tooltip = document.getElementById('trendTooltip');
+    const W = wrap.offsetWidth || 700;
+    const H = 200;
+    const pad = 24;
     const svgNS = 'http://www.w3.org/2000/svg';
 
     if (!TREND_DATA || TREND_DATA.length === 0) {
@@ -881,20 +898,29 @@ function renderTrendChart() {
     const yScale = v => H - pad - (v / maxVal) * (H - pad * 2);
 
     const series = [
-        { key: 'positive', color: '#34D399' },
-        { key: 'neutral', color: '#94A3B8' },
-        { key: 'negative', color: '#FB7185' },
+        { key: 'positive', label: 'Positif', color: '#34D399' },
+        { key: 'neutral', label: 'Netral', color: '#94A3B8' },
+        { key: 'negative', label: 'Negatif', color: '#FB7185' },
     ];
 
     let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="${svgNS}">`;
 
-    // Grid lines
-    for (let i = 0; i <= 3; i++) {
-        const gy = pad + (H - pad * 2) * (i / 3);
-        svg += `<line x1="${pad}" y1="${gy}" x2="${W - pad}" y2="${gy}" stroke="#27272A" stroke-width="1"/>`;
+    // Grid lines & Y axis labels
+    for (let i = 0; i <= 4; i++) {
+        const val = Math.round(maxVal * (1 - i / 4));
+        const gy = pad + (H - pad * 2) * (i / 4);
+        svg += `<line x1="${pad}" y1="${gy}" x2="${W - pad}" y2="${gy}" stroke="#27272A" stroke-width="1" stroke-dasharray="3 3"/>`;
+        svg += `<text x="${pad - 6}" y="${gy + 3}" fill="#52525b" font-size="9" font-family="JetBrains Mono, monospace" text-anchor="end">${val}</text>`;
     }
 
-    // Lines per series
+    // X axis labels (all dates or evenly spaced)
+    TREND_DATA.forEach((d, idx) => {
+        const x = pad + idx * xStep;
+        const label = (d.date || '').slice(5);
+        svg += `<text x="${x.toFixed(1)}" y="${H - 6}" fill="#71717A" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">${label}</text>`;
+    });
+
+    // Lines & Area fills
     series.forEach(s => {
         let pathD = '';
         TREND_DATA.forEach((d, idx) => {
@@ -902,27 +928,65 @@ function renderTrendChart() {
             const y = yScale(d[s.key] || 0);
             pathD += (idx === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
         });
-        svg += `<path d="${pathD}" fill="none" stroke="${s.color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
-
-        // Dots
-        TREND_DATA.forEach((d, idx) => {
-            const x = pad + idx * xStep;
-            const y = yScale(d[s.key] || 0);
-            svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${s.color}"/>`;
-        });
+        svg += `<path d="${pathD}" fill="none" stroke="${s.color}" stroke="url(#glow-${s.key})" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     });
 
-    // X labels (first, middle, last dates)
-    const showIdx = new Set([0, Math.floor(TREND_DATA.length / 2), TREND_DATA.length - 1]);
+    // Interactive hover points & hit areas
     TREND_DATA.forEach((d, idx) => {
-        if (!showIdx.has(idx) || TREND_DATA.length <= 3) return;
         const x = pad + idx * xStep;
-        const label = (d.date || '').slice(5);
-        svg += `<text x="${x.toFixed(1)}" y="${H - 3}" fill="#71717A" font-size="9" font-family="JetBrains Mono, monospace" text-anchor="${idx === 0 ? 'start' : idx === TREND_DATA.length - 1 ? 'end' : 'middle'}">${label}</text>`;
+        // Vertical hover line guide
+        svg += `<line class="hover-guide" data-idx="${idx}" x1="${x.toFixed(1)}" y1="${pad}" x2="${x.toFixed(1)}" y2="${H - pad}" stroke="#3f3f46" stroke-width="1" stroke-dasharray="2 2" opacity="0" style="transition:opacity 0.2s;"/>`;
+        
+        series.forEach(s => {
+            const y = yScale(d[s.key] || 0);
+            svg += `<circle class="trend-dot" data-date="${d.date}" data-series="${s.label}" data-val="${d[s.key] || 0}" data-color="${s.color}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${s.color}" stroke="#18181b" stroke-width="1.5" style="cursor:pointer; transition:r 0.2s;"/>`;
+        });
     });
 
     svg += '</svg>';
     wrap.innerHTML = svg;
+
+    // Interactivity: tooltip on hover dots & guides
+    const dots = wrap.querySelectorAll('.trend-dot');
+    const guides = wrap.querySelectorAll('.hover-guide');
+
+    dots.forEach(dot => {
+        dot.addEventListener('mouseenter', (e) => {
+            const date = dot.getAttribute('data-date');
+            const seriesName = dot.getAttribute('data-series');
+            const val = dot.getAttribute('data-val');
+            const color = dot.getAttribute('data-color');
+            const idx = Array.from(dots).indexOf(dot) % TREND_DATA.length;
+
+            dot.setAttribute('r', '7');
+            guides.forEach(g => {
+                if (g.getAttribute('data-idx') == idx) g.style.opacity = '1';
+            });
+
+            tooltip.style.display = 'block';
+            tooltip.innerHTML = `
+                <div style="font-weight:600; margin-bottom:2px; color:#a1a1aa;">📅 ${date}</div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="width:8px;height:8px;border-radius:50%;background:${color};display:inline-block;"></span>
+                    <span>${seriesName}: <strong style="color:#fff;">${val} teks</strong></span>
+                </div>
+            `;
+        });
+
+        dot.addEventListener('mousemove', (e) => {
+            const rect = wrap.getBoundingClientRect();
+            const x = e.clientX - rect.left + 12;
+            const y = e.clientY - rect.top - 40;
+            tooltip.style.left = x + 'px';
+            tooltip.style.top = y + 'px';
+        });
+
+        dot.addEventListener('mouseleave', () => {
+            dot.setAttribute('r', '4.5');
+            guides.forEach(g => g.style.opacity = '0');
+            tooltip.style.display = 'none';
+        });
+    });
 }
 
 // Render everything
