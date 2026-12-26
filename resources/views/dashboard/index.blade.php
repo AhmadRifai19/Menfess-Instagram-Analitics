@@ -12,8 +12,8 @@
         --neg-border: rgba(244,63,94,0.35);
     }
     .split { display:grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
-    .split > .left-panel { display: flex; flex-direction: column; height: 100%; }
-    .split > .left-panel > .panel { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .split > .left-panel { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+    .split > .left-panel > .panel:last-child { flex: 1; }
     @media (max-width: 1024px) { .split { grid-template-columns: 1fr; } }
 
     .three-col-layout {
@@ -115,6 +115,9 @@
         color: #FDA4AF;
     }
     .left-panel { display:flex; flex-direction:column; gap:14px; }
+    /* Tinggi kolom kiri di-stretch di CSS .split; di sini hanya memastikan last-child
+       (Distribusi/donut) menyerap sisa ruang vertikal, sementara Telemetry & Pulse
+       tetap tinggi natural dan content-nya rata atas (bukan center). */
 
     /* Panel & padding untuk konsistensi UI */
     .panel { background: #111114; border: 1px solid #3f3f46; border-radius: 1rem; }
@@ -334,7 +337,7 @@
                 </div>
 
                 <!-- Pulse Bar -->
-                <div class="panel panel-pad" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                <div class="panel panel-pad">
                     <div class="panel-title">Sentiment Pulse <span>{{ number_format($totalSent) }} teks</span></div>
                     <div style="font-size: 0.75rem; color: var(--muted); margin-bottom: 10px;">Total teks = {{ number_format($totalSent) }} pos + net + neg</div>
                     <div class="pulse-bar">
@@ -351,7 +354,7 @@
                 </div>
 
                 <!-- Donut Chart -->
-                <div class="panel panel-pad" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                <div class="panel panel-pad">
                     <div class="panel-title">Distribusi <span class="muted">klik segmen untuk filter</span></div>
                     <div class="donut-wrap" id="sentimentDonutWrap" style="height: 180px;">
                         <div class="donut-center">
