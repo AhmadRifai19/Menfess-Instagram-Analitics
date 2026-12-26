@@ -11,7 +11,9 @@
         --neg-bg: rgba(244,63,94,0.16);
         --neg-border: rgba(244,63,94,0.35);
     }
-    .split { display:grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 20px; }
+    .split { display:grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
+    .split > .left-panel { display: flex; flex-direction: column; height: 100%; }
+    .split > .left-panel > .panel { flex: 1; display: flex; flex-direction: column; justify-content: center; }
     @media (max-width: 1024px) { .split { grid-template-columns: 1fr; } }
 
     .three-col-layout {
@@ -315,7 +317,7 @@
 
         <div class="split">
             <!-- LEFT PANEL: Overview & Controls -->
-            <aside class="left-panel" style="display:flex; flex-direction:column; gap:16px;">
+            <aside class="left-panel">
                 <!-- Telemetry -->
                 <div class="panel panel-pad">
                     <div class="panel-title">Telemetry</div>
@@ -332,7 +334,7 @@
                 </div>
 
                 <!-- Pulse Bar -->
-                <div class="panel panel-pad">
+                <div class="panel panel-pad" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
                     <div class="panel-title">Sentiment Pulse <span>{{ number_format($totalSent) }} teks</span></div>
                     <div style="font-size: 0.75rem; color: var(--muted); margin-bottom: 10px;">Total teks = {{ number_format($totalSent) }} pos + net + neg</div>
                     <div class="pulse-bar">
@@ -349,7 +351,7 @@
                 </div>
 
                 <!-- Donut Chart -->
-                <div class="panel panel-pad">
+                <div class="panel panel-pad" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
                     <div class="panel-title">Distribusi <span class="muted">klik segmen untuk filter</span></div>
                     <div class="donut-wrap" id="sentimentDonutWrap" style="height: 180px;">
                         <div class="donut-center">
