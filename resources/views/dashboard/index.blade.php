@@ -11,9 +11,7 @@
         --neg-bg: rgba(244,63,94,0.16);
         --neg-border: rgba(244,63,94,0.35);
     }
-    .split { display:grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
-    .split > .left-panel { display: flex; flex-direction: column; gap: 14px; height: 100%; }
-    .split > .left-panel > .panel:last-child { flex: 1; }
+    .split { display:grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 20px; }
     @media (max-width: 1024px) { .split { grid-template-columns: 1fr; } }
 
     .three-col-layout {
@@ -114,10 +112,7 @@
         background: rgba(244,63,94,0.05);
         color: #FDA4AF;
     }
-    .left-panel { display:flex; flex-direction:column; gap:14px; }
-    /* Tinggi kolom kiri di-stretch di CSS .split; di sini hanya memastikan last-child
-       (Distribusi/donut) menyerap sisa ruang vertikal, sementara Telemetry & Pulse
-       tetap tinggi natural dan content-nya rata atas (bukan center). */
+    .left-panel { display:flex; flex-direction:column; gap:14px; justify-content: space-between; height: 100%; }
 
     /* Panel & padding untuk konsistensi UI */
     .panel { background: #111114; border: 1px solid #3f3f46; border-radius: 1rem; }
